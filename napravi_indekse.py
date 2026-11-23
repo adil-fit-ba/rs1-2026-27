@@ -86,6 +86,20 @@ def v05(p):
 
 
 GH6 = "https://github.com/adil-fit-ba/rs1-2026-27/tree/main/nastava/V06/pocetni/Market.Backend"
+GH7 = "https://github.com/adil-fit-ba/rs1-2026-27/tree/main/nastava/V07/pocetni/Market.Backend"
+
+
+def v07(p):
+    z = p + "v07-paket-proizvoda.html"
+    return ('  <p class="siva">Master–child create na Market Backendu: paket proizvoda sa stavkama, backend dio II modula praktičnog ispita od 19.10.2026. '
+            'Priprema za praktični dio I parcijalnog ispita (30.11.2026). Rezultat se provjerava u Swaggeru.</p>\n'
+      + grupa("1. Početni kod", [
+        k(p + "V07-Market-Backend-paket-proizvoda.zip", "Market Backend: paket proizvoda (ZIP)", "Početni kod V06 uz roditelja paketa (ProductBundleEntity), migraciju i GET /ProductBundles; baza podataka Market_V07. Raspakovati u kratku putanju, npr. C:\\RS1\\V07."),
+        k(GH7, "Isti kod na GitHubu", "Folder nastava/V07/pocetni, s README-jem.")])
+      + grupa("2. Zadatak", [
+        k(z, "Paket proizvoda", "Model stavke i migracija, POST /ProductBundles s pravilima i izračunom, GET /ProductBundles/{id} za provjeru, dodatno PUT sa stavkama.", "istaknuto"),
+        k(z + "#provjera-u-swaggeru", "Provjera u Swaggeru", "Tabela zahtjeva s očekivanim statusima i iznosima."),
+        k(z + "#kontrolna-lista", "Kontrolna lista", "Šta mora biti urađeno prije predaje.")]))
 
 
 def v06(p):
@@ -352,6 +366,7 @@ print("vjezbe-05/samostalne-vjezbe.html")
 
 uvod = '  <p class="siva">Stranice rade u web pregledniku, bez instalacije. Prezentacije se listaju strelicama ← →; opcija „Čitanje“ prikazuje sve slajdove na jednoj stranici.</p>\n'
 tijelo = ('  <h1>Razvoj softvera I: materijali s vježbi</h1>\n' + uvod
+          + '  <h2>Vježbe 7 (23.11.2026.): paket proizvoda (master–child)</h2>\n' + v07("vjezbe-07/")
           + '  <h2>Vježbe 6 (12.11.2026.): Market Backend starter</h2>\n' + v06("vjezbe-06/")
           + '  <h2>Vježbe 5 (05.11.2026.): Clean Architecture i soft delete</h2>\n' + v05("vjezbe-05/")
           + '  <h2>Vježbe 4 (29.10.2026.): CQRS, MediatR i validacija</h2>\n' + v04("vjezbe-04/"))

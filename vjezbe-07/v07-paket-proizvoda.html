@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="bs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vježbe 7: paket proizvoda (master–child create)</title>
+<style>
+:root {
+  --bg: #ffffff; --fg: #1f2328; --muted: #59636e; --line: #d1d9e0; --soft: #f6f8fa;
+  --accent: #1f6feb; --code-bg: #f6f8fa; --note-bg: #eef6ff; --note-line: #9cc4ff;
+  --th-bg: #eef2f6; --card: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1117; --fg: #e6edf3; --muted: #9198a1; --line: #30363d; --soft: #161b22;
+    --accent: #4493f8; --code-bg: #161b22; --note-bg: #0f2742; --note-line: #2f6fbd;
+    --th-bg: #1c2330; --card: #ffffff;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1117; --fg: #e6edf3; --muted: #9198a1; --line: #30363d; --soft: #161b22;
+  --accent: #4493f8; --code-bg: #161b22; --note-bg: #0f2742; --note-line: #2f6fbd;
+  --th-bg: #1c2330; --card: #ffffff;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 16px; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.6 "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif; }
+.layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); max-width: 1200px; margin: 0 auto; }
+nav.toc { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto;
+  padding: 28px 18px 28px 20px; border-right: 1px solid var(--line); font-size: 14px; }
+nav.toc .toc-title { font-weight: 600; margin: 0 0 10px; }
+nav.toc ul { list-style: none; padding: 0; margin: 0; }
+nav.toc li { margin: 2px 0; }
+nav.toc li.h3 { padding-left: 14px; font-size: 13px; }
+nav.toc a { color: var(--muted); text-decoration: none; display: block; padding: 2px 6px; border-radius: 6px; }
+nav.toc a:hover { color: var(--fg); background: var(--soft); }
+nav.toc a.active { color: var(--accent); background: var(--soft); }
+main { padding: 28px 40px 80px; min-width: 0; }
+header.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+h1 { font-size: 30px; line-height: 1.25; margin: 0 0 6px; }
+.subtitle { color: var(--muted); margin: 0 0 24px; }
+h2 { font-size: 23px; margin: 44px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+h3 { font-size: 18.5px; margin: 32px 0 8px; }
+h4 { font-size: 16.5px; margin: 24px 0 6px; }
+p, ul, ol { margin: 8px 0 12px; }
+li { margin: 4px 0; }
+a { color: var(--accent); }
+code { font-family: "Cascadia Code", Consolas, "SFMono-Regular", Menlo, monospace; font-size: 0.88em;
+  background: var(--soft); border: 1px solid var(--line); border-radius: 5px; padding: 0.05em 0.35em; }
+:not(pre) > code { overflow-wrap: anywhere; }
+.code { margin: 12px 0 16px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--code-bg); }
+.code-head { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 6px 10px 6px 14px; border-bottom: 1px solid var(--line); background: var(--soft); font-size: 13px; }
+.code-head .file { font-family: "Cascadia Code", Consolas, monospace; font-weight: 600; }
+.code-head .muted { color: var(--muted); font-weight: 500; font-family: inherit; }
+button.copy { font: inherit; font-size: 12.5px; color: var(--fg); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 6px; padding: 3px 10px; cursor: pointer; }
+button.copy:hover { border-color: var(--accent); }
+.code pre { margin: 0; padding: 12px 14px; overflow-x: auto; }
+.code .hl, .code .hl span { background: transparent !important; }
+.code pre code { background: none; border: 0; padding: 0; font-size: 13.5px; line-height: 1.5; }
+.note { margin: 14px 0; padding: 10px 14px; background: var(--note-bg); border-left: 4px solid var(--note-line); border-radius: 6px; }
+.table-wrap { overflow-x: auto; margin: 12px 0 18px; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
+th { background: var(--th-bg); }
+figure.diagram { margin: 16px 0 20px; padding: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+figure.diagram svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+figure.diagram figcaption { color: #59636e; font-size: 13px; text-align: center; margin-top: 6px; }
+button.theme { font: inherit; font-size: 13px; color: var(--fg); background: var(--soft); border: 1px solid var(--line);
+  border-radius: 8px; padding: 5px 10px; cursor: pointer; white-space: nowrap; }
+.menu-btn { display: none; }
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.hl .hll { background-color: #ffffcc }
+.hl { background: #f8f8f8; }
+.hl .c { color: #3D7B7B; font-style: italic } /* Comment */
+.hl .err { border: 1px solid #F00 } /* Error */
+.hl .k { color: #008000; font-weight: bold } /* Keyword */
+.hl .o { color: #666 } /* Operator */
+.hl .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.hl .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.hl .cp { color: #9C6500 } /* Comment.Preproc */
+.hl .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.hl .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.hl .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.hl .gd { color: #A00000 } /* Generic.Deleted */
+.hl .ge { font-style: italic } /* Generic.Emph */
+.hl .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.hl .gr { color: #E40000 } /* Generic.Error */
+.hl .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.hl .gi { color: #008400 } /* Generic.Inserted */
+.hl .go { color: #717171 } /* Generic.Output */
+.hl .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.hl .gs { font-weight: bold } /* Generic.Strong */
+.hl .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.hl .gt { color: #04D } /* Generic.Traceback */
+.hl .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.hl .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.hl .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.hl .kp { color: #008000 } /* Keyword.Pseudo */
+.hl .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.hl .kt { color: #B00040 } /* Keyword.Type */
+.hl .m { color: #666 } /* Literal.Number */
+.hl .s { color: #BA2121 } /* Literal.String */
+.hl .na { color: #687822 } /* Name.Attribute */
+.hl .nb { color: #008000 } /* Name.Builtin */
+.hl .nc { color: #00F; font-weight: bold } /* Name.Class */
+.hl .no { color: #800 } /* Name.Constant */
+.hl .nd { color: #A2F } /* Name.Decorator */
+.hl .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.hl .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.hl .nf { color: #00F } /* Name.Function */
+.hl .nl { color: #767600 } /* Name.Label */
+.hl .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.hl .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.hl .nv { color: #19177C } /* Name.Variable */
+.hl .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.hl .w { color: #BBB } /* Text.Whitespace */
+.hl .mb { color: #666 } /* Literal.Number.Bin */
+.hl .mf { color: #666 } /* Literal.Number.Float */
+.hl .mh { color: #666 } /* Literal.Number.Hex */
+.hl .mi { color: #666 } /* Literal.Number.Integer */
+.hl .mo { color: #666 } /* Literal.Number.Oct */
+.hl .sa { color: #BA2121 } /* Literal.String.Affix */
+.hl .sb { color: #BA2121 } /* Literal.String.Backtick */
+.hl .sc { color: #BA2121 } /* Literal.String.Char */
+.hl .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.hl .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.hl .s2 { color: #BA2121 } /* Literal.String.Double */
+.hl .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.hl .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.hl .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.hl .sx { color: #008000 } /* Literal.String.Other */
+.hl .sr { color: #A45A77 } /* Literal.String.Regex */
+.hl .s1 { color: #BA2121 } /* Literal.String.Single */
+.hl .ss { color: #19177C } /* Literal.String.Symbol */
+.hl .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.hl .fm { color: #00F } /* Name.Function.Magic */
+.hl .vc { color: #19177C } /* Name.Variable.Class */
+.hl .vg { color: #19177C } /* Name.Variable.Global */
+.hl .vi { color: #19177C } /* Name.Variable.Instance */
+.hl .vm { color: #19177C } /* Name.Variable.Magic */
+.hl .il { color: #666 } /* Literal.Number.Integer.Long */
+@media (prefers-color-scheme: dark) {
+pre { line-height: 125%; }
+td.linenos .normal { color: #6e7681; background-color: #0d1117; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: #6e7681; background-color: #0d1117; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #e6edf3; background-color: #6e7681; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #e6edf3; background-color: #6e7681; padding-left: 5px; padding-right: 5px; }
+:root:not([data-theme=light]) .hl .hll { background-color: #6e7681 }
+:root:not([data-theme=light]) .hl { background: #0d1117; color: #E6EDF3 }
+:root:not([data-theme=light]) .hl .c { color: #8B949E; font-style: italic } /* Comment */
+:root:not([data-theme=light]) .hl .err { color: #F85149 } /* Error */
+:root:not([data-theme=light]) .hl .esc { color: #E6EDF3 } /* Escape */
+:root:not([data-theme=light]) .hl .g { color: #E6EDF3 } /* Generic */
+:root:not([data-theme=light]) .hl .k { color: #FF7B72 } /* Keyword */
+:root:not([data-theme=light]) .hl .l { color: #A5D6FF } /* Literal */
+:root:not([data-theme=light]) .hl .n { color: #E6EDF3 } /* Name */
+:root:not([data-theme=light]) .hl .o { color: #FF7B72; font-weight: bold } /* Operator */
+:root:not([data-theme=light]) .hl .x { color: #E6EDF3 } /* Other */
+:root:not([data-theme=light]) .hl .p { color: #E6EDF3 } /* Punctuation */
+:root:not([data-theme=light]) .hl .ch { color: #8B949E; font-style: italic } /* Comment.Hashbang */
+:root:not([data-theme=light]) .hl .cm { color: #8B949E; font-style: italic } /* Comment.Multiline */
+:root:not([data-theme=light]) .hl .cp { color: #8B949E; font-weight: bold; font-style: italic } /* Comment.Preproc */
+:root:not([data-theme=light]) .hl .cpf { color: #8B949E; font-style: italic } /* Comment.PreprocFile */
+:root:not([data-theme=light]) .hl .c1 { color: #8B949E; font-style: italic } /* Comment.Single */
+:root:not([data-theme=light]) .hl .cs { color: #8B949E; font-weight: bold; font-style: italic } /* Comment.Special */
+:root:not([data-theme=light]) .hl .gd { color: #FFA198; background-color: #490202 } /* Generic.Deleted */
+:root:not([data-theme=light]) .hl .ge { color: #E6EDF3; font-style: italic } /* Generic.Emph */
+:root:not([data-theme=light]) .hl .ges { color: #E6EDF3; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+:root:not([data-theme=light]) .hl .gr { color: #FFA198 } /* Generic.Error */
+:root:not([data-theme=light]) .hl .gh { color: #79C0FF; font-weight: bold } /* Generic.Heading */
+:root:not([data-theme=light]) .hl .gi { color: #56D364; background-color: #0F5323 } /* Generic.Inserted */
+:root:not([data-theme=light]) .hl .go { color: #8B949E } /* Generic.Output */
+:root:not([data-theme=light]) .hl .gp { color: #8B949E } /* Generic.Prompt */
+:root:not([data-theme=light]) .hl .gs { color: #E6EDF3; font-weight: bold } /* Generic.Strong */
+:root:not([data-theme=light]) .hl .gu { color: #79C0FF } /* Generic.Subheading */
+:root:not([data-theme=light]) .hl .gt { color: #FF7B72 } /* Generic.Traceback */
+:root:not([data-theme=light]) .hl .g-Underline { color: #E6EDF3; text-decoration: underline } /* Generic.Underline */
+:root:not([data-theme=light]) .hl .kc { color: #79C0FF } /* Keyword.Constant */
+:root:not([data-theme=light]) .hl .kd { color: #FF7B72 } /* Keyword.Declaration */
+:root:not([data-theme=light]) .hl .kn { color: #FF7B72 } /* Keyword.Namespace */
+:root:not([data-theme=light]) .hl .kp { color: #79C0FF } /* Keyword.Pseudo */
+:root:not([data-theme=light]) .hl .kr { color: #FF7B72 } /* Keyword.Reserved */
+:root:not([data-theme=light]) .hl .kt { color: #FF7B72 } /* Keyword.Type */
+:root:not([data-theme=light]) .hl .ld { color: #79C0FF } /* Literal.Date */
+:root:not([data-theme=light]) .hl .m { color: #A5D6FF } /* Literal.Number */
+:root:not([data-theme=light]) .hl .s { color: #A5D6FF } /* Literal.String */
+:root:not([data-theme=light]) .hl .na { color: #E6EDF3 } /* Name.Attribute */
+:root:not([data-theme=light]) .hl .nb { color: #E6EDF3 } /* Name.Builtin */
+:root:not([data-theme=light]) .hl .nc { color: #F0883E; font-weight: bold } /* Name.Class */
+:root:not([data-theme=light]) .hl .no { color: #79C0FF; font-weight: bold } /* Name.Constant */
+:root:not([data-theme=light]) .hl .nd { color: #D2A8FF; font-weight: bold } /* Name.Decorator */
+:root:not([data-theme=light]) .hl .ni { color: #FFA657 } /* Name.Entity */
+:root:not([data-theme=light]) .hl .ne { color: #F0883E; font-weight: bold } /* Name.Exception */
+:root:not([data-theme=light]) .hl .nf { color: #D2A8FF; font-weight: bold } /* Name.Function */
+:root:not([data-theme=light]) .hl .nl { color: #79C0FF; font-weight: bold } /* Name.Label */
+:root:not([data-theme=light]) .hl .nn { color: #FF7B72 } /* Name.Namespace */
+:root:not([data-theme=light]) .hl .nx { color: #E6EDF3 } /* Name.Other */
+:root:not([data-theme=light]) .hl .py { color: #79C0FF } /* Name.Property */
+:root:not([data-theme=light]) .hl .nt { color: #7EE787 } /* Name.Tag */
+:root:not([data-theme=light]) .hl .nv { color: #79C0FF } /* Name.Variable */
+:root:not([data-theme=light]) .hl .ow { color: #FF7B72; font-weight: bold } /* Operator.Word */
+:root:not([data-theme=light]) .hl .pm { color: #E6EDF3 } /* Punctuation.Marker */
+:root:not([data-theme=light]) .hl .w { color: #6E7681 } /* Text.Whitespace */
+:root:not([data-theme=light]) .hl .mb { color: #A5D6FF } /* Literal.Number.Bin */
+:root:not([data-theme=light]) .hl .mf { color: #A5D6FF } /* Literal.Number.Float */
+:root:not([data-theme=light]) .hl .mh { color: #A5D6FF } /* Literal.Number.Hex */
+:root:not([data-theme=light]) .hl .mi { color: #A5D6FF } /* Literal.Number.Integer */
+:root:not([data-theme=light]) .hl .mo { color: #A5D6FF } /* Literal.Number.Oct */
+:root:not([data-theme=light]) .hl .sa { color: #79C0FF } /* Literal.String.Affix */
+:root:not([data-theme=light]) .hl .sb { color: #A5D6FF } /* Literal.String.Backtick */
+:root:not([data-theme=light]) .hl .sc { color: #A5D6FF } /* Literal.String.Char */
+:root:not([data-theme=light]) .hl .dl { color: #79C0FF } /* Literal.String.Delimiter */
+:root:not([data-theme=light]) .hl .sd { color: #A5D6FF } /* Literal.String.Doc */
+:root:not([data-theme=light]) .hl .s2 { color: #A5D6FF } /* Literal.String.Double */
+:root:not([data-theme=light]) .hl .se { color: #79C0FF } /* Literal.String.Escape */
+:root:not([data-theme=light]) .hl .sh { color: #79C0FF } /* Literal.String.Heredoc */
+:root:not([data-theme=light]) .hl .si { color: #A5D6FF } /* Literal.String.Interpol */
+:root:not([data-theme=light]) .hl .sx { color: #A5D6FF } /* Literal.String.Other */
+:root:not([data-theme=light]) .hl .sr { color: #79C0FF } /* Literal.String.Regex */
+:root:not([data-theme=light]) .hl .s1 { color: #A5D6FF } /* Literal.String.Single */
+:root:not([data-theme=light]) .hl .ss { color: #A5D6FF } /* Literal.String.Symbol */
+:root:not([data-theme=light]) .hl .bp { color: #E6EDF3 } /* Name.Builtin.Pseudo */
+:root:not([data-theme=light]) .hl .fm { color: #D2A8FF; font-weight: bold } /* Name.Function.Magic */
+:root:not([data-theme=light]) .hl .vc { color: #79C0FF } /* Name.Variable.Class */
+:root:not([data-theme=light]) .hl .vg { color: #79C0FF } /* Name.Variable.Global */
+:root:not([data-theme=light]) .hl .vi { color: #79C0FF } /* Name.Variable.Instance */
+:root:not([data-theme=light]) .hl .vm { color: #79C0FF } /* Name.Variable.Magic */
+:root:not([data-theme=light]) .hl .il { color: #A5D6FF } /* Literal.Number.Integer.Long */
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: #6e7681; background-color: #0d1117; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: #6e7681; background-color: #0d1117; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #e6edf3; background-color: #6e7681; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #e6edf3; background-color: #6e7681; padding-left: 5px; padding-right: 5px; }
+:root[data-theme=dark] .hl .hll { background-color: #6e7681 }
+:root[data-theme=dark] .hl { background: #0d1117; color: #E6EDF3 }
+:root[data-theme=dark] .hl .c { color: #8B949E; font-style: italic } /* Comment */
+:root[data-theme=dark] .hl .err { color: #F85149 } /* Error */
+:root[data-theme=dark] .hl .esc { color: #E6EDF3 } /* Escape */
+:root[data-theme=dark] .hl .g { color: #E6EDF3 } /* Generic */
+:root[data-theme=dark] .hl .k { color: #FF7B72 } /* Keyword */
+:root[data-theme=dark] .hl .l { color: #A5D6FF } /* Literal */
+:root[data-theme=dark] .hl .n { color: #E6EDF3 } /* Name */
+:root[data-theme=dark] .hl .o { color: #FF7B72; font-weight: bold } /* Operator */
+:root[data-theme=dark] .hl .x { color: #E6EDF3 } /* Other */
+:root[data-theme=dark] .hl .p { color: #E6EDF3 } /* Punctuation */
+:root[data-theme=dark] .hl .ch { color: #8B949E; font-style: italic } /* Comment.Hashbang */
+:root[data-theme=dark] .hl .cm { color: #8B949E; font-style: italic } /* Comment.Multiline */
+:root[data-theme=dark] .hl .cp { color: #8B949E; font-weight: bold; font-style: italic } /* Comment.Preproc */
+:root[data-theme=dark] .hl .cpf { color: #8B949E; font-style: italic } /* Comment.PreprocFile */
+:root[data-theme=dark] .hl .c1 { color: #8B949E; font-style: italic } /* Comment.Single */
+:root[data-theme=dark] .hl .cs { color: #8B949E; font-weight: bold; font-style: italic } /* Comment.Special */
+:root[data-theme=dark] .hl .gd { color: #FFA198; background-color: #490202 } /* Generic.Deleted */
+:root[data-theme=dark] .hl .ge { color: #E6EDF3; font-style: italic } /* Generic.Emph */
+:root[data-theme=dark] .hl .ges { color: #E6EDF3; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+:root[data-theme=dark] .hl .gr { color: #FFA198 } /* Generic.Error */
+:root[data-theme=dark] .hl .gh { color: #79C0FF; font-weight: bold } /* Generic.Heading */
+:root[data-theme=dark] .hl .gi { color: #56D364; background-color: #0F5323 } /* Generic.Inserted */
+:root[data-theme=dark] .hl .go { color: #8B949E } /* Generic.Output */
+:root[data-theme=dark] .hl .gp { color: #8B949E } /* Generic.Prompt */
+:root[data-theme=dark] .hl .gs { color: #E6EDF3; font-weight: bold } /* Generic.Strong */
+:root[data-theme=dark] .hl .gu { color: #79C0FF } /* Generic.Subheading */
+:root[data-theme=dark] .hl .gt { color: #FF7B72 } /* Generic.Traceback */
+:root[data-theme=dark] .hl .g-Underline { color: #E6EDF3; text-decoration: underline } /* Generic.Underline */
+:root[data-theme=dark] .hl .kc { color: #79C0FF } /* Keyword.Constant */
+:root[data-theme=dark] .hl .kd { color: #FF7B72 } /* Keyword.Declaration */
+:root[data-theme=dark] .hl .kn { color: #FF7B72 } /* Keyword.Namespace */
+:root[data-theme=dark] .hl .kp { color: #79C0FF } /* Keyword.Pseudo */
+:root[data-theme=dark] .hl .kr { color: #FF7B72 } /* Keyword.Reserved */
+:root[data-theme=dark] .hl .kt { color: #FF7B72 } /* Keyword.Type */
+:root[data-theme=dark] .hl .ld { color: #79C0FF } /* Literal.Date */
+:root[data-theme=dark] .hl .m { color: #A5D6FF } /* Literal.Number */
+:root[data-theme=dark] .hl .s { color: #A5D6FF } /* Literal.String */
+:root[data-theme=dark] .hl .na { color: #E6EDF3 } /* Name.Attribute */
+:root[data-theme=dark] .hl .nb { color: #E6EDF3 } /* Name.Builtin */
+:root[data-theme=dark] .hl .nc { color: #F0883E; font-weight: bold } /* Name.Class */
+:root[data-theme=dark] .hl .no { color: #79C0FF; font-weight: bold } /* Name.Constant */
+:root[data-theme=dark] .hl .nd { color: #D2A8FF; font-weight: bold } /* Name.Decorator */
+:root[data-theme=dark] .hl .ni { color: #FFA657 } /* Name.Entity */
+:root[data-theme=dark] .hl .ne { color: #F0883E; font-weight: bold } /* Name.Exception */
+:root[data-theme=dark] .hl .nf { color: #D2A8FF; font-weight: bold } /* Name.Function */
+:root[data-theme=dark] .hl .nl { color: #79C0FF; font-weight: bold } /* Name.Label */
+:root[data-theme=dark] .hl .nn { color: #FF7B72 } /* Name.Namespace */
+:root[data-theme=dark] .hl .nx { color: #E6EDF3 } /* Name.Other */
+:root[data-theme=dark] .hl .py { color: #79C0FF } /* Name.Property */
+:root[data-theme=dark] .hl .nt { color: #7EE787 } /* Name.Tag */
+:root[data-theme=dark] .hl .nv { color: #79C0FF } /* Name.Variable */
+:root[data-theme=dark] .hl .ow { color: #FF7B72; font-weight: bold } /* Operator.Word */
+:root[data-theme=dark] .hl .pm { color: #E6EDF3 } /* Punctuation.Marker */
+:root[data-theme=dark] .hl .w { color: #6E7681 } /* Text.Whitespace */
+:root[data-theme=dark] .hl .mb { color: #A5D6FF } /* Literal.Number.Bin */
+:root[data-theme=dark] .hl .mf { color: #A5D6FF } /* Literal.Number.Float */
+:root[data-theme=dark] .hl .mh { color: #A5D6FF } /* Literal.Number.Hex */
+:root[data-theme=dark] .hl .mi { color: #A5D6FF } /* Literal.Number.Integer */
+:root[data-theme=dark] .hl .mo { color: #A5D6FF } /* Literal.Number.Oct */
+:root[data-theme=dark] .hl .sa { color: #79C0FF } /* Literal.String.Affix */
+:root[data-theme=dark] .hl .sb { color: #A5D6FF } /* Literal.String.Backtick */
+:root[data-theme=dark] .hl .sc { color: #A5D6FF } /* Literal.String.Char */
+:root[data-theme=dark] .hl .dl { color: #79C0FF } /* Literal.String.Delimiter */
+:root[data-theme=dark] .hl .sd { color: #A5D6FF } /* Literal.String.Doc */
+:root[data-theme=dark] .hl .s2 { color: #A5D6FF } /* Literal.String.Double */
+:root[data-theme=dark] .hl .se { color: #79C0FF } /* Literal.String.Escape */
+:root[data-theme=dark] .hl .sh { color: #79C0FF } /* Literal.String.Heredoc */
+:root[data-theme=dark] .hl .si { color: #A5D6FF } /* Literal.String.Interpol */
+:root[data-theme=dark] .hl .sx { color: #A5D6FF } /* Literal.String.Other */
+:root[data-theme=dark] .hl .sr { color: #79C0FF } /* Literal.String.Regex */
+:root[data-theme=dark] .hl .s1 { color: #A5D6FF } /* Literal.String.Single */
+:root[data-theme=dark] .hl .ss { color: #A5D6FF } /* Literal.String.Symbol */
+:root[data-theme=dark] .hl .bp { color: #E6EDF3 } /* Name.Builtin.Pseudo */
+:root[data-theme=dark] .hl .fm { color: #D2A8FF; font-weight: bold } /* Name.Function.Magic */
+:root[data-theme=dark] .hl .vc { color: #79C0FF } /* Name.Variable.Class */
+:root[data-theme=dark] .hl .vg { color: #79C0FF } /* Name.Variable.Global */
+:root[data-theme=dark] .hl .vi { color: #79C0FF } /* Name.Variable.Instance */
+:root[data-theme=dark] .hl .vm { color: #79C0FF } /* Name.Variable.Magic */
+:root[data-theme=dark] .hl .il { color: #A5D6FF } /* Literal.Number.Integer.Long */
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  nav.toc { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 12px 16px; display: none; }
+  nav.toc.open { display: block; }
+  .menu-btn { display: inline-block; }
+  main { padding: 16px 16px 60px; }
+  h1 { font-size: 25px; }
+}
+@media print {
+  nav.toc, button.copy, button.theme, .menu-btn { display: none !important; }
+  .layout { display: block; }
+  main { padding: 0; }
+  .code, figure.diagram, table { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc"><p class="toc-title">Sadržaj</p><ul><li class="h2"><a href="#sta-je-pripremljeno">Šta je pripremljeno</a></li><li class="h2"><a href="#zadatak-1-model-stavke">Zadatak 1: model stavke</a></li><li class="h2"><a href="#zadatak-2-post-productbundles">Zadatak 2: POST /ProductBundles</a></li><li class="h3"><a href="#pravila">Pravila</a></li><li class="h3"><a href="#izracun">Izračun</a></li><li class="h3"><a href="#atomicnost">Atomičnost</a></li><li class="h2"><a href="#provjera-get-productbundles-id">Provjera: GET /ProductBundles/{id}</a></li><li class="h2"><a href="#zadatak-3-dodatno-put-productbundles-id">Zadatak 3 (dodatno): PUT /ProductBundles/{id}</a></li><li class="h2"><a href="#provjera-u-swaggeru">Provjera u Swaggeru</a></li><li class="h2"><a href="#kontrolna-lista">Kontrolna lista</a></li></ul></nav>
+<main>
+<header class="top">
+<div><h1>Vježbe 7: paket proizvoda (master–child create)</h1></div>
+<div><button class="menu-btn theme" type="button" id="menu">Sadržaj</button>
+<button class="theme" type="button" id="theme" title="Svijetla / tamna tema">Tema</button></div>
+</header>
+<p>Zadatak obuhvata samo backend dio II modula praktičnog ispita od 19.10.2026. i služi kao priprema za praktični dio I parcijalnog ispita (30.11.2026). Rezultat se provjerava u Swaggeru.</p><p><strong>Početni kod</strong> nalazi se u arhivi <code>V07-Market-Backend-paket-proizvoda.zip</code> na stranici s materijalima i u folderu <code>nastava/V07/pocetni</code> na GitHubu (Market Backend iz V06, .NET 8). Arhivu je potrebno raspakovati u folder s kratkom putanjom, npr. <code>C:\RS1\V07</code>. Pri prvom pokretanju API kreira bazu podataka <code>Market_V07</code> i primjenjuje migracije.</p><h2 id="sta-je-pripremljeno">Šta je pripremljeno</h2><p>Paket proizvoda je ponuda u kojoj se više proizvoda prodaje zajedno uz popust na ukupnu cijenu. Paket ima zaglavlje (roditelj) i više stavki (djeca).</p><p>U početnom kodu već postoje:</p><ul><li><code>ProductBundleEntity</code> (roditelj) s poljima <code>Code</code> (do 20 znakova), <code>Name</code> (do 200 znakova), <code>DiscountPercent</code>, <code>ItemsCount</code>, <code>TotalAmount</code> i <code>BundlePrice</code> te poljima iz <code>BaseEntity</code>;</li><li>konfiguracija <code>ProductBundleConfiguration</code>, <code>DbSet&lt;ProductBundleEntity&gt; ProductBundles</code> u <code>IAppDbContext</code> i <code>DatabaseContext</code> te migracija;</li><li>endpoint <code>GET /ProductBundles</code> s pagingom, s paketima poredanim od najnovijeg. Lista je na početku prazna.</li></ul><p>Paket ne mijenja zalihu ni cijenu proizvoda. Podaci o proizvodima i njihove cijene čitaju se iz <code>GET /Products</code>.</p><h2 id="zadatak-1-model-stavke">Zadatak 1: model stavke</h2><p>Potrebno je kreirati <code>ProductBundleItemEntity : BaseEntity</code> i povezati paket i njegove stavke vezom 1:N.</p><div class="table-wrap"><table><thead><tr><th>Polje</th><th>Tip i značenje</th></tr></thead><tbody><tr><td><code>ProductBundleId</code></td><td>strani ključ (FK) prema paketu</td></tr><tr><td><code>ProductId</code></td><td>strani ključ (FK) prema proizvodu</td></tr><tr><td><code>Quantity</code></td><td><code>int</code>, količina</td></tr><tr><td><code>UnitPrice</code></td><td><code>decimal(18,2)</code>, cijena proizvoda pročitana na backendu</td></tr><tr><td><code>LineAmount</code></td><td><code>decimal(18,2)</code>, iznos stavke</td></tr></tbody></table></div><ul><li>U entitet paketa dodati kolekciju <code>Items</code>.</li><li>Konfigurirati vezu tako da svaka stavka mora pripadati paketu. Za strani ključ prema proizvodu postaviti <code>Restrict</code>. Kolekcija na <code>ProductEntity</code> nije potrebna, pa se koristi <code>WithMany()</code>, kao u <code>OrderItemConfiguration</code>.</li><li>Dodati <code>DbSet</code> u <code>IAppDbContext</code> i <code>DatabaseContext</code>.</li><li>Dodati migraciju i pregledati je prije pokretanja.</li></ul><div class="code"><div class="code-head"><span class="file muted">Terminal</span><button class="copy" type="button" aria-label="Kopiraj kod">Kopiraj</button></div><pre><code class="hl">dotnet<span class="w"> </span>tool<span class="w"> </span>restore
+dotnet<span class="w"> </span>ef<span class="w"> </span>migrations<span class="w"> </span>add<span class="w"> </span>ProductBundleItems<span class="w"> </span>--project<span class="w"> </span>Market.Infrastructure<span class="w"> </span>--startup-project<span class="w"> </span>Market.API<span class="w"> </span>--output-dir<span class="w"> </span>Migrations</code></pre></div><p>U Package Manager Consoleu potrebno je u polju Default project odabrati <code>Market.Infrastructure</code> i izvršiti sljedeću naredbu.</p><div class="code"><div class="code-head"><span class="file muted">Package Manager Console</span><button class="copy" type="button" aria-label="Kopiraj kod">Kopiraj</button></div><pre><code class="hl"><span class="nb">Add-Migration</span> <span class="n">ProductBundleItems</span> <span class="n">-Project</span> <span class="n">Market</span><span class="p">.</span><span class="n">Infrastructure</span> <span class="n">-StartupProject</span> <span class="n">Market</span><span class="p">.</span><span class="n">API</span> <span class="n">-OutputDir</span> <span class="n">Migrations</span></code></pre></div><h2 id="zadatak-2-post-productbundles">Zadatak 2: <code>POST /ProductBundles</code></h2><p>Ruta i nazivi polja iz primjera su propisani.</p><div class="code"><div class="code-head"><span class="file muted">HTTP</span><button class="copy" type="button" aria-label="Kopiraj kod">Kopiraj</button></div><pre><code class="hl"><span class="k">POST</span> <span class="na">/ProductBundles</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="nt">"code"</span><span class="p">:</span><span class="w"> </span><span class="s2">"PAK-0001"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Paket za kancelariju"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"discountPercent"</span><span class="p">:</span><span class="w"> </span><span class="mi">25</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"items"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"productId"</span><span class="p">:</span><span class="w"> </span><span class="mi">13</span><span class="p">,</span><span class="w"> </span><span class="nt">"quantity"</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"productId"</span><span class="p">:</span><span class="w"> </span><span class="mi">6</span><span class="p">,</span><span class="w"> </span><span class="nt">"quantity"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"productId"</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="nt">"quantity"</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span></code></pre></div><p>Nakon uspješnog kreiranja vraća se status <code>201</code> s tijelom <code>{ &quot;id&quot;: … }</code>, kao kod <code>POST /ProductCategories</code>. Paket smije kreirati samo administrator (<code>[Authorize(Policy = PolicyNames.Admin)]</code>).</p><h3 id="pravila">Pravila</h3><p>Validator ne pristupa bazi podataka. Provjere koje traže bazu podataka obavljaju se u handleru.</p><div class="table-wrap"><table><thead><tr><th>Pravilo</th><th>Gdje se provjerava</th><th>Status</th></tr></thead><tbody><tr><td><code>code</code> nakon <code>Trim</code> ima 5–20 znakova i počinje prefiksom <code>PAK-</code> (velika slova)</td><td>validator</td><td><code>400</code></td></tr><tr><td><code>name</code> je obavezan i nakon <code>Trim</code> ima najviše 200 znakova</td><td>validator</td><td><code>400</code></td></tr><tr><td><code>discountPercent</code> je obavezan i cijeli je broj od 0 do 50</td><td>validator</td><td><code>400</code></td></tr><tr><td>Paket ima najmanje dvije stavke</td><td>validator</td><td><code>400</code></td></tr><tr><td>U svakoj stavci <code>productId</code> je veći od 0, a <code>quantity</code> je cijeli broj od 1 do 100</td><td>validator</td><td><code>400</code></td></tr><tr><td>Isti proizvod se pojavljuje najviše jednom. Stavke se ne spajaju</td><td>validator</td><td><code>400</code></td></tr><tr><td><code>code</code> nakon <code>Trim</code> je jedinstven među neobrisanim paketima, bez obzira na velika i mala slova</td><td>handler</td><td><code>409</code></td></tr><tr><td>Za popust veći od 20 % potrebne su najmanje tri stavke. Uz popust od tačno 20 % dozvoljene su i dvije stavke</td><td>handler</td><td><code>409</code></td></tr><tr><td>Svaki proizvod iz zahtjeva postoji</td><td>handler</td><td><code>404</code></td></tr></tbody></table></div><h3 id="izracun">Izračun</h3><p>Klijent šalje samo oznaku, naziv, popust i parove <code>productId</code>/<code>quantity</code>. Sve ostale vrijednosti računa backend:</p><ul><li><code>UnitPrice = Product.Price</code> (cijena iz baze podataka u trenutku snimanja);</li><li><code>LineAmount = Round(Quantity × UnitPrice, 2, AwayFromZero)</code>;</li><li><code>ItemsCount</code> je broj stavki, a <code>TotalAmount</code> zbir vrijednosti <code>LineAmount</code> svih stavki;</li><li><code>BundlePrice = Round(TotalAmount × (100 − DiscountPercent) / 100, 2, AwayFromZero)</code>.</li></ul><p>Vrijednost <code>CreatedAtUtc</code> postavlja <code>DatabaseContext</code> pri snimanju.</p><p>Za zahtjev iz primjera koriste se cijene iz početnih podataka. Iznosi stavki su 3 × 899,00 = 2.697,00, zatim 2 × 1.899,00 = 3.798,00 i 4 × 2.699,00 = 10.796,00. <code>TotalAmount</code> iznosi 17.291,00, a <code>ItemsCount</code> je 3. Uz popust od 25 % <code>BundlePrice</code> iznosi 12.968,25.</p><p>Snimljene cijene stavki ne preračunavaju se ako se cijena proizvoda kasnije promijeni.</p><h3 id="atomicnost">Atomičnost</h3><p>Ako bilo koja provjera ne uspije, ne snimaju se ni paket ni njegove stavke. Dovoljno je obaviti sve provjere prije jednog poziva <code>SaveChangesAsync</code>, kao u <code>CreateOrderCommandHandler</code>.</p><h2 id="provjera-get-productbundles-id">Provjera: <code>GET /ProductBundles/{id}</code></h2><p>Za provjeru snimljenih stavki potrebno je dodati endpoint za detalj paketa. Sljedeći kod može se kopirati u folder <code>Market.Application/Modules/Catalog/ProductBundles/Queries/GetById/</code>.</p><div class="code"><div class="code-head"><span class="file">Queries/GetById/GetProductBundleByIdQuery.cs</span><button class="copy" type="button" aria-label="Kopiraj kod">Kopiraj</button></div><pre><code class="hl"><span class="k">namespace</span><span class="w"> </span><span class="nn">Market.Application.Modules.Catalog.ProductBundles.Queries.GetById</span><span class="p">;</span>
+
+<span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">GetProductBundleByIdQuery</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">IRequest</span><span class="o">&lt;</span><span class="n">GetProductBundleByIdQueryDto</span><span class="o">&gt;</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">Id</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">get</span><span class="p">;</span><span class="w"> </span><span class="k">init</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">GetProductBundleByIdQueryDto</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="n">required</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">Id</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">get</span><span class="p">;</span><span class="w"> </span><span class="k">init</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="n">required</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="n">Code</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">get</span><span class="p">;</span><span class="w"> </span><span class="k">init</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="n">required</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="n">Name</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">get</span><span class="p">;</span><span class="w"> </span><span class="k">init</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="n">required</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">DiscountPercent</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">get</span><span class="p">;</span><span class="w"> </span><span class="k">init</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="n">required</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">ItemsCount</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">get</span><span class="p">;</span><span class="w"> </span><span class="k">init</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="n">required</span><span class="w"> </span><span class="kt">decimal</span><span class="w"> </span><span class="n">TotalAmount</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">get</span><span class="p">;</span><span class="w"> </span><span class="k">init</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="n">required</span><span class="w"> </span><span class="kt">decimal</span><span class="w"> </span><span class="n">BundlePrice</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">get</span><span class="p">;</span><span class="w"> </span><span class="k">init</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="n">required</span><span class="w"> </span><span class="n">DateTime</span><span class="w"> </span><span class="n">CreatedAtUtc</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">get</span><span class="p">;</span><span class="w"> </span><span class="k">init</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="n">required</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">GetProductBundleByIdQueryDtoItem</span><span class="o">&gt;</span><span class="w"> </span><span class="n">Items</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">get</span><span class="p">;</span><span class="w"> </span><span class="k">init</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">GetProductBundleByIdQueryDtoItem</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="n">required</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">Id</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">get</span><span class="p">;</span><span class="w"> </span><span class="k">init</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="n">required</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">ProductId</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">get</span><span class="p">;</span><span class="w"> </span><span class="k">init</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="n">required</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="n">ProductName</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">get</span><span class="p">;</span><span class="w"> </span><span class="k">init</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="n">required</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">Quantity</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">get</span><span class="p">;</span><span class="w"> </span><span class="k">init</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="n">required</span><span class="w"> </span><span class="kt">decimal</span><span class="w"> </span><span class="n">UnitPrice</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">get</span><span class="p">;</span><span class="w"> </span><span class="k">init</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="n">required</span><span class="w"> </span><span class="kt">decimal</span><span class="w"> </span><span class="n">LineAmount</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">get</span><span class="p">;</span><span class="w"> </span><span class="k">init</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nf">GetProductBundleByIdQueryHandler</span><span class="p">(</span><span class="n">IAppDbContext</span><span class="w"> </span><span class="n">ctx</span><span class="p">)</span>
+<span class="w">    </span><span class="p">:</span><span class="w"> </span><span class="n">IRequestHandler</span><span class="o">&lt;</span><span class="n">GetProductBundleByIdQuery</span><span class="p">,</span><span class="w"> </span><span class="n">GetProductBundleByIdQueryDto</span><span class="o">&gt;</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="n">Task</span><span class="o">&lt;</span><span class="n">GetProductBundleByIdQueryDto</span><span class="o">&gt;</span><span class="w"> </span><span class="n">Handle</span><span class="p">(</span><span class="n">GetProductBundleByIdQuery</span><span class="w"> </span><span class="n">request</span><span class="p">,</span><span class="w"> </span><span class="n">CancellationToken</span><span class="w"> </span><span class="n">ct</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="kt">var</span><span class="w"> </span><span class="n">dto</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">ctx</span><span class="p">.</span><span class="n">ProductBundles</span>
+<span class="w">            </span><span class="p">.</span><span class="n">AsNoTracking</span><span class="p">()</span>
+<span class="w">            </span><span class="p">.</span><span class="n">Where</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="n">Id</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">request</span><span class="p">.</span><span class="n">Id</span><span class="p">)</span>
+<span class="w">            </span><span class="p">.</span><span class="n">Select</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">GetProductBundleByIdQueryDto</span>
+<span class="w">            </span><span class="p">{</span>
+<span class="w">                </span><span class="n">Id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="n">Id</span><span class="p">,</span>
+<span class="w">                </span><span class="n">Code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="n">Code</span><span class="p">,</span>
+<span class="w">                </span><span class="n">Name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="n">Name</span><span class="p">,</span>
+<span class="w">                </span><span class="n">DiscountPercent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="n">DiscountPercent</span><span class="p">,</span>
+<span class="w">                </span><span class="n">ItemsCount</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="n">ItemsCount</span><span class="p">,</span>
+<span class="w">                </span><span class="n">TotalAmount</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="n">TotalAmount</span><span class="p">,</span>
+<span class="w">                </span><span class="n">BundlePrice</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="n">BundlePrice</span><span class="p">,</span>
+<span class="w">                </span><span class="n">CreatedAtUtc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="n">CreatedAtUtc</span><span class="p">,</span>
+<span class="w">                </span><span class="n">Items</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="n">Items</span>
+<span class="w">                    </span><span class="p">.</span><span class="n">OrderBy</span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">i</span><span class="p">.</span><span class="n">Id</span><span class="p">)</span>
+<span class="w">                    </span><span class="p">.</span><span class="n">Select</span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">GetProductBundleByIdQueryDtoItem</span>
+<span class="w">                    </span><span class="p">{</span>
+<span class="w">                        </span><span class="n">Id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="p">.</span><span class="n">Id</span><span class="p">,</span>
+<span class="w">                        </span><span class="n">ProductId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="p">.</span><span class="n">ProductId</span><span class="p">,</span>
+<span class="w">                        </span><span class="n">ProductName</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="p">.</span><span class="n">Product</span><span class="o">!</span><span class="p">.</span><span class="n">Name</span><span class="p">,</span>
+<span class="w">                        </span><span class="n">Quantity</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="p">.</span><span class="n">Quantity</span><span class="p">,</span>
+<span class="w">                        </span><span class="n">UnitPrice</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="p">.</span><span class="n">UnitPrice</span><span class="p">,</span>
+<span class="w">                        </span><span class="n">LineAmount</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="p">.</span><span class="n">LineAmount</span>
+<span class="w">                    </span><span class="p">})</span>
+<span class="w">                    </span><span class="p">.</span><span class="n">ToList</span><span class="p">()</span>
+<span class="w">            </span><span class="p">})</span>
+<span class="w">            </span><span class="p">.</span><span class="n">FirstOrDefaultAsync</span><span class="p">(</span><span class="n">ct</span><span class="p">);</span>
+
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">dto</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">MarketNotFoundException</span><span class="p">(</span><span class="s">$"Paket (ID={request.Id}) nije pronađen."</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div><p>U <code>ProductBundlesController</code> potrebno je dodati sljedeću metodu.</p><div class="code"><div class="code-head"><span class="file">ProductBundlesController.cs (dio)</span><button class="copy" type="button" aria-label="Kopiraj kod">Kopiraj</button></div><pre><code class="hl"><span class="na">[HttpGet("{id:int}")]</span>
+<span class="k">public</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="n">Task</span><span class="o">&lt;</span><span class="n">GetProductBundleByIdQueryDto</span><span class="o">&gt;</span><span class="w"> </span><span class="n">GetById</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">CancellationToken</span><span class="w"> </span><span class="n">ct</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">sender</span><span class="p">.</span><span class="n">Send</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">GetProductBundleByIdQuery</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">id</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="n">ct</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div><p>Prikazani kod pretpostavlja da se kolekcija zove <code>Items</code>, a navigacijsko svojstvo prema proizvodu <code>Product</code>, kao u zadatku 1.</p><h2 id="zadatak-3-dodatno-put-productbundles-id">Zadatak 3 (dodatno): <code>PUT /ProductBundles/{id}</code></h2><p>Paket i njegove stavke mijenjaju se jednim zahtjevom. Tijelo zahtjeva ima isti oblik kao za <code>POST</code>, uz polje <code>id</code> u svakoj stavci:</p><ul><li>stavka s postojećim <code>id</code> se mijenja;</li><li>stavka s <code>id: 0</code> se dodaje;</li><li>postojeća stavka koja nije poslana u zahtjevu se uklanja (soft delete).</li></ul><p>Važe sva pravila iz zadatka 2. Pri provjeri jedinstvenosti polja <code>code</code> ne uzima se u obzir paket koji se mijenja. Ako paket ne postoji ili ID stavke ne pripada tom paketu, vraća se status <code>404</code>. Cijene i iznosi ponovo se računaju za sve poslane stavke. Odgovor je <code>204</code>. Kao uzor može poslužiti <code>UpdateOrderCommandHandler</code>.</p><h2 id="provjera-u-swaggeru">Provjera u Swaggeru</h2><p>Za prijavu se šalje <code>POST /api/auth/login</code> s računom <code>admin@market.local</code> i lozinkom <code>Admin123!</code>, a zatim se odabere <strong>Authorize</strong>. Račun <code>string</code> / <code>string</code> nema administratorske ovlasti.</p><div class="table-wrap"><table><thead><tr><th>Zahtjev</th><th>Očekivani rezultat</th></tr></thead><tbody><tr><td><code>POST</code> s tijelom iz primjera</td><td><code>201</code>. <code>GET /ProductBundles/{id}</code> prikazuje cijene stavki, <code>itemsCount</code> 3, <code>totalAmount</code> 17291.00 i <code>bundlePrice</code> 12968.25</td></tr><tr><td>Ponovljeni <code>POST</code> s istom oznakom</td><td><code>409</code></td></tr><tr><td><code>POST</code> s oznakom <code>PAK-ab01</code>, zatim s oznakom <code>PAK-AB01</code></td><td><code>201</code>, zatim <code>409</code></td></tr><tr><td><code>POST</code> s oznakom <code>pak-0002</code> ili <code>PKT-0002</code></td><td><code>400</code>, greška na polju <code>code</code></td></tr><tr><td><code>POST</code> s istim proizvodom u dvije stavke</td><td><code>400</code>, greška na polju <code>items</code></td></tr><tr><td><code>POST</code> s jednom stavkom</td><td><code>400</code></td></tr><tr><td><code>POST</code> s količinom 0, 101 ili 1.5</td><td><code>400</code></td></tr><tr><td><code>POST</code> s popustom od 25 % i dvije stavke</td><td><code>409</code></td></tr><tr><td><code>POST</code> s popustom od 20 % i dvije stavke</td><td><code>201</code></td></tr><tr><td><code>POST</code> s nepostojećim proizvodom (npr. <code>99999</code>) u jednoj stavci</td><td><code>404</code>. <code>GET /ProductBundles</code> ne prikazuje novi paket</td></tr><tr><td><code>POST</code> s tokenom računa <code>string</code></td><td><code>403</code></td></tr><tr><td>*Dodatno:* <code>PUT</code> koji mijenja prvu stavku, uklanja drugu i dodaje novu (<code>id: 0</code>)</td><td><code>204</code>. <code>GET</code> prikazuje ID prve i ID nove stavke, bez druge stavke, i nove iznose</td></tr><tr><td>*Dodatno:* <code>PUT</code> s ID-em stavke iz drugog paketa</td><td><code>404</code>. Ponovljeni <code>GET</code> prikazuje prethodno stanje</td></tr></tbody></table></div><h2 id="kontrolna-lista">Kontrolna lista</h2><ul><li>Dodani su entitet stavke, konfiguracija, <code>DbSet</code> i migracija. Migracija je pregledana prije pokretanja.</li><li>Validator ne pristupa bazi podataka. Postojanje i jedinstvenost provjeravaju se u handleru.</li><li>Cijena i iznosi računaju se na backendu, uz zaokruživanje na dvije decimale.</li><li>Roditelj i stavke snimaju se jednim pozivom <code>SaveChangesAsync</code>, nakon svih provjera.</li><li>Nakon neuspješnog zahtjeva ponovljeni <code>GET</code> potvrđuje da ništa nije snimljeno.</li><li>Rad se odvija na posebnoj grani, uz commit nakon svakog zadatka.</li></ul>
+</main>
+</div>
+<script>
+(function () {
+  var root = document.documentElement;
+  try { var t = localStorage.getItem("rs1-theme"); if (t) root.setAttribute("data-theme", t); } catch (e) {}
+  document.getElementById("theme").addEventListener("click", function () {
+    var dark = root.getAttribute("data-theme") === "dark" ||
+      (!root.getAttribute("data-theme") && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    var next = dark ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("rs1-theme", next); } catch (e) {}
+  });
+  document.getElementById("menu").addEventListener("click", function () {
+    document.getElementById("toc").classList.toggle("open");
+  });
+  document.querySelectorAll("button.copy").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var text = b.closest(".code").querySelector("pre").innerText;
+      function done() { b.textContent = "Kopirano"; setTimeout(function () { b.textContent = "Kopiraj"; }, 1500); }
+      function fallback() {
+        var ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); done(); } catch (e) {} document.body.removeChild(ta);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+      else fallback();
+    });
+  });
+  var links = Array.prototype.slice.call(document.querySelectorAll("nav.toc a"));
+  var heads = links.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); });
+  function onScroll() {
+    var y = window.scrollY + 40, cur = 0;
+    heads.forEach(function (h, i) { if (h && h.offsetTop <= y) cur = i; });
+    links.forEach(function (a, i) { a.classList.toggle("active", i === cur); });
+  }
+  window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+})();
+</script>
+</body>
+</html>
