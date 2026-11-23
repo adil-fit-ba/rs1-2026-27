@@ -89,6 +89,18 @@ GH6 = "https://github.com/adil-fit-ba/rs1-2026-27/tree/main/nastava/V06/pocetni/
 GH7 = "https://github.com/adil-fit-ba/rs1-2026-27/tree/main/nastava/V07/pocetni/Market.Backend"
 
 
+def probni(p):
+    z = p + "probni-parcijalni-povrat-robe.html"
+    return ('  <p class="siva">Oblik praktičnog dijela I parcijalnog ispita (30.11.2026): samo backend, gradivo s vježbi, 100 minuta. '
+            'Probni parcijalni se ne boduje; rubrika služi za samoprocjenu.</p>\n'
+      + grupa("1. Početni kod", [
+        k(p + "Probni-parcijalni-Market-Backend.zip", "Market Backend za probni parcijalni (ZIP)", "Početni kod iz V06, baza podataka Market_Probni. Raspakovati u kratku putanju, npr. C:\\RS1\\Probni.")])
+      + grupa("2. Zadatak", [
+        k(z, "Povrat robe", "Povrat sa stavkama: model i migracija, lista s pagingom i filterima, detalj, POST s pravilima i izračunom, DELETE s uslovom.", "istaknuto"),
+        k(z + "#provjera-u-swaggeru", "Provjera u Swaggeru", "Tabela zahtjeva s očekivanim statusima i iznosima."),
+        k(z + "#rubrika-za-samoprocjenu-20-bodova", "Rubrika za samoprocjenu", "Šest stavki, ukupno 20 bodova.")]))
+
+
 def v07(p):
     z = p + "v07-paket-proizvoda.html"
     return ('  <p class="siva">Master–child create na Market Backendu: paket proizvoda sa stavkama, backend dio II modula praktičnog ispita od 19.10.2026. '
@@ -366,6 +378,7 @@ print("vjezbe-05/samostalne-vjezbe.html")
 
 uvod = '  <p class="siva">Stranice rade u web pregledniku, bez instalacije. Prezentacije se listaju strelicama ← →; opcija „Čitanje“ prikazuje sve slajdove na jednoj stranici.</p>\n'
 tijelo = ('  <h1>Razvoj softvera I: materijali s vježbi</h1>\n' + uvod
+          + '  <h2>Probni parcijalni: povrat robe (CRUD + stavke)</h2>\n' + probni("probni-parcijalni/")
           + '  <h2>Vježbe 7 (23.11.2026.): paket proizvoda (master–child)</h2>\n' + v07("vjezbe-07/")
           + '  <h2>Vježbe 6 (12.11.2026.): Market Backend starter</h2>\n' + v06("vjezbe-06/")
           + '  <h2>Vježbe 5 (05.11.2026.): Clean Architecture i soft delete</h2>\n' + v05("vjezbe-05/")

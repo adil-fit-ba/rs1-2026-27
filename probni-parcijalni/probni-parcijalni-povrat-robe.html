@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="bs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Probni parcijalni: povrat robe</title>
+<style>
+:root {
+  --bg: #ffffff; --fg: #1f2328; --muted: #59636e; --line: #d1d9e0; --soft: #f6f8fa;
+  --accent: #1f6feb; --code-bg: #f6f8fa; --note-bg: #eef6ff; --note-line: #9cc4ff;
+  --th-bg: #eef2f6; --card: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1117; --fg: #e6edf3; --muted: #9198a1; --line: #30363d; --soft: #161b22;
+    --accent: #4493f8; --code-bg: #161b22; --note-bg: #0f2742; --note-line: #2f6fbd;
+    --th-bg: #1c2330; --card: #ffffff;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1117; --fg: #e6edf3; --muted: #9198a1; --line: #30363d; --soft: #161b22;
+  --accent: #4493f8; --code-bg: #161b22; --note-bg: #0f2742; --note-line: #2f6fbd;
+  --th-bg: #1c2330; --card: #ffffff;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 16px; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.6 "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif; }
+.layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); max-width: 1200px; margin: 0 auto; }
+nav.toc { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto;
+  padding: 28px 18px 28px 20px; border-right: 1px solid var(--line); font-size: 14px; }
+nav.toc .toc-title { font-weight: 600; margin: 0 0 10px; }
+nav.toc ul { list-style: none; padding: 0; margin: 0; }
+nav.toc li { margin: 2px 0; }
+nav.toc li.h3 { padding-left: 14px; font-size: 13px; }
+nav.toc a { color: var(--muted); text-decoration: none; display: block; padding: 2px 6px; border-radius: 6px; }
+nav.toc a:hover { color: var(--fg); background: var(--soft); }
+nav.toc a.active { color: var(--accent); background: var(--soft); }
+main { padding: 28px 40px 80px; min-width: 0; }
+header.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+h1 { font-size: 30px; line-height: 1.25; margin: 0 0 6px; }
+.subtitle { color: var(--muted); margin: 0 0 24px; }
+h2 { font-size: 23px; margin: 44px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+h3 { font-size: 18.5px; margin: 32px 0 8px; }
+h4 { font-size: 16.5px; margin: 24px 0 6px; }
+p, ul, ol { margin: 8px 0 12px; }
+li { margin: 4px 0; }
+a { color: var(--accent); }
+code { font-family: "Cascadia Code", Consolas, "SFMono-Regular", Menlo, monospace; font-size: 0.88em;
+  background: var(--soft); border: 1px solid var(--line); border-radius: 5px; padding: 0.05em 0.35em; }
+:not(pre) > code { overflow-wrap: anywhere; }
+.code { margin: 12px 0 16px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--code-bg); }
+.code-head { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 6px 10px 6px 14px; border-bottom: 1px solid var(--line); background: var(--soft); font-size: 13px; }
+.code-head .file { font-family: "Cascadia Code", Consolas, monospace; font-weight: 600; }
+.code-head .muted { color: var(--muted); font-weight: 500; font-family: inherit; }
+button.copy { font: inherit; font-size: 12.5px; color: var(--fg); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 6px; padding: 3px 10px; cursor: pointer; }
+button.copy:hover { border-color: var(--accent); }
+.code pre { margin: 0; padding: 12px 14px; overflow-x: auto; }
+.code .hl, .code .hl span { background: transparent !important; }
+.code pre code { background: none; border: 0; padding: 0; font-size: 13.5px; line-height: 1.5; }
+.note { margin: 14px 0; padding: 10px 14px; background: var(--note-bg); border-left: 4px solid var(--note-line); border-radius: 6px; }
+.table-wrap { overflow-x: auto; margin: 12px 0 18px; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
+th { background: var(--th-bg); }
+figure.diagram { margin: 16px 0 20px; padding: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+figure.diagram svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+figure.diagram figcaption { color: #59636e; font-size: 13px; text-align: center; margin-top: 6px; }
+button.theme { font: inherit; font-size: 13px; color: var(--fg); background: var(--soft); border: 1px solid var(--line);
+  border-radius: 8px; padding: 5px 10px; cursor: pointer; white-space: nowrap; }
+.menu-btn { display: none; }
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.hl .hll { background-color: #ffffcc }
+.hl { background: #f8f8f8; }
+.hl .c { color: #3D7B7B; font-style: italic } /* Comment */
+.hl .err { border: 1px solid #F00 } /* Error */
+.hl .k { color: #008000; font-weight: bold } /* Keyword */
+.hl .o { color: #666 } /* Operator */
+.hl .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.hl .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.hl .cp { color: #9C6500 } /* Comment.Preproc */
+.hl .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.hl .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.hl .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.hl .gd { color: #A00000 } /* Generic.Deleted */
+.hl .ge { font-style: italic } /* Generic.Emph */
+.hl .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.hl .gr { color: #E40000 } /* Generic.Error */
+.hl .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.hl .gi { color: #008400 } /* Generic.Inserted */
+.hl .go { color: #717171 } /* Generic.Output */
+.hl .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.hl .gs { font-weight: bold } /* Generic.Strong */
+.hl .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.hl .gt { color: #04D } /* Generic.Traceback */
+.hl .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.hl .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.hl .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.hl .kp { color: #008000 } /* Keyword.Pseudo */
+.hl .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.hl .kt { color: #B00040 } /* Keyword.Type */
+.hl .m { color: #666 } /* Literal.Number */
+.hl .s { color: #BA2121 } /* Literal.String */
+.hl .na { color: #687822 } /* Name.Attribute */
+.hl .nb { color: #008000 } /* Name.Builtin */
+.hl .nc { color: #00F; font-weight: bold } /* Name.Class */
+.hl .no { color: #800 } /* Name.Constant */
+.hl .nd { color: #A2F } /* Name.Decorator */
+.hl .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.hl .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.hl .nf { color: #00F } /* Name.Function */
+.hl .nl { color: #767600 } /* Name.Label */
+.hl .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.hl .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.hl .nv { color: #19177C } /* Name.Variable */
+.hl .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.hl .w { color: #BBB } /* Text.Whitespace */
+.hl .mb { color: #666 } /* Literal.Number.Bin */
+.hl .mf { color: #666 } /* Literal.Number.Float */
+.hl .mh { color: #666 } /* Literal.Number.Hex */
+.hl .mi { color: #666 } /* Literal.Number.Integer */
+.hl .mo { color: #666 } /* Literal.Number.Oct */
+.hl .sa { color: #BA2121 } /* Literal.String.Affix */
+.hl .sb { color: #BA2121 } /* Literal.String.Backtick */
+.hl .sc { color: #BA2121 } /* Literal.String.Char */
+.hl .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.hl .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.hl .s2 { color: #BA2121 } /* Literal.String.Double */
+.hl .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.hl .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.hl .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.hl .sx { color: #008000 } /* Literal.String.Other */
+.hl .sr { color: #A45A77 } /* Literal.String.Regex */
+.hl .s1 { color: #BA2121 } /* Literal.String.Single */
+.hl .ss { color: #19177C } /* Literal.String.Symbol */
+.hl .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.hl .fm { color: #00F } /* Name.Function.Magic */
+.hl .vc { color: #19177C } /* Name.Variable.Class */
+.hl .vg { color: #19177C } /* Name.Variable.Global */
+.hl .vi { color: #19177C } /* Name.Variable.Instance */
+.hl .vm { color: #19177C } /* Name.Variable.Magic */
+.hl .il { color: #666 } /* Literal.Number.Integer.Long */
+@media (prefers-color-scheme: dark) {
+pre { line-height: 125%; }
+td.linenos .normal { color: #6e7681; background-color: #0d1117; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: #6e7681; background-color: #0d1117; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #e6edf3; background-color: #6e7681; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #e6edf3; background-color: #6e7681; padding-left: 5px; padding-right: 5px; }
+:root:not([data-theme=light]) .hl .hll { background-color: #6e7681 }
+:root:not([data-theme=light]) .hl { background: #0d1117; color: #E6EDF3 }
+:root:not([data-theme=light]) .hl .c { color: #8B949E; font-style: italic } /* Comment */
+:root:not([data-theme=light]) .hl .err { color: #F85149 } /* Error */
+:root:not([data-theme=light]) .hl .esc { color: #E6EDF3 } /* Escape */
+:root:not([data-theme=light]) .hl .g { color: #E6EDF3 } /* Generic */
+:root:not([data-theme=light]) .hl .k { color: #FF7B72 } /* Keyword */
+:root:not([data-theme=light]) .hl .l { color: #A5D6FF } /* Literal */
+:root:not([data-theme=light]) .hl .n { color: #E6EDF3 } /* Name */
+:root:not([data-theme=light]) .hl .o { color: #FF7B72; font-weight: bold } /* Operator */
+:root:not([data-theme=light]) .hl .x { color: #E6EDF3 } /* Other */
+:root:not([data-theme=light]) .hl .p { color: #E6EDF3 } /* Punctuation */
+:root:not([data-theme=light]) .hl .ch { color: #8B949E; font-style: italic } /* Comment.Hashbang */
+:root:not([data-theme=light]) .hl .cm { color: #8B949E; font-style: italic } /* Comment.Multiline */
+:root:not([data-theme=light]) .hl .cp { color: #8B949E; font-weight: bold; font-style: italic } /* Comment.Preproc */
+:root:not([data-theme=light]) .hl .cpf { color: #8B949E; font-style: italic } /* Comment.PreprocFile */
+:root:not([data-theme=light]) .hl .c1 { color: #8B949E; font-style: italic } /* Comment.Single */
+:root:not([data-theme=light]) .hl .cs { color: #8B949E; font-weight: bold; font-style: italic } /* Comment.Special */
+:root:not([data-theme=light]) .hl .gd { color: #FFA198; background-color: #490202 } /* Generic.Deleted */
+:root:not([data-theme=light]) .hl .ge { color: #E6EDF3; font-style: italic } /* Generic.Emph */
+:root:not([data-theme=light]) .hl .ges { color: #E6EDF3; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+:root:not([data-theme=light]) .hl .gr { color: #FFA198 } /* Generic.Error */
+:root:not([data-theme=light]) .hl .gh { color: #79C0FF; font-weight: bold } /* Generic.Heading */
+:root:not([data-theme=light]) .hl .gi { color: #56D364; background-color: #0F5323 } /* Generic.Inserted */
+:root:not([data-theme=light]) .hl .go { color: #8B949E } /* Generic.Output */
+:root:not([data-theme=light]) .hl .gp { color: #8B949E } /* Generic.Prompt */
+:root:not([data-theme=light]) .hl .gs { color: #E6EDF3; font-weight: bold } /* Generic.Strong */
+:root:not([data-theme=light]) .hl .gu { color: #79C0FF } /* Generic.Subheading */
+:root:not([data-theme=light]) .hl .gt { color: #FF7B72 } /* Generic.Traceback */
+:root:not([data-theme=light]) .hl .g-Underline { color: #E6EDF3; text-decoration: underline } /* Generic.Underline */
+:root:not([data-theme=light]) .hl .kc { color: #79C0FF } /* Keyword.Constant */
+:root:not([data-theme=light]) .hl .kd { color: #FF7B72 } /* Keyword.Declaration */
+:root:not([data-theme=light]) .hl .kn { color: #FF7B72 } /* Keyword.Namespace */
+:root:not([data-theme=light]) .hl .kp { color: #79C0FF } /* Keyword.Pseudo */
+:root:not([data-theme=light]) .hl .kr { color: #FF7B72 } /* Keyword.Reserved */
+:root:not([data-theme=light]) .hl .kt { color: #FF7B72 } /* Keyword.Type */
+:root:not([data-theme=light]) .hl .ld { color: #79C0FF } /* Literal.Date */
+:root:not([data-theme=light]) .hl .m { color: #A5D6FF } /* Literal.Number */
+:root:not([data-theme=light]) .hl .s { color: #A5D6FF } /* Literal.String */
+:root:not([data-theme=light]) .hl .na { color: #E6EDF3 } /* Name.Attribute */
+:root:not([data-theme=light]) .hl .nb { color: #E6EDF3 } /* Name.Builtin */
+:root:not([data-theme=light]) .hl .nc { color: #F0883E; font-weight: bold } /* Name.Class */
+:root:not([data-theme=light]) .hl .no { color: #79C0FF; font-weight: bold } /* Name.Constant */
+:root:not([data-theme=light]) .hl .nd { color: #D2A8FF; font-weight: bold } /* Name.Decorator */
+:root:not([data-theme=light]) .hl .ni { color: #FFA657 } /* Name.Entity */
+:root:not([data-theme=light]) .hl .ne { color: #F0883E; font-weight: bold } /* Name.Exception */
+:root:not([data-theme=light]) .hl .nf { color: #D2A8FF; font-weight: bold } /* Name.Function */
+:root:not([data-theme=light]) .hl .nl { color: #79C0FF; font-weight: bold } /* Name.Label */
+:root:not([data-theme=light]) .hl .nn { color: #FF7B72 } /* Name.Namespace */
+:root:not([data-theme=light]) .hl .nx { color: #E6EDF3 } /* Name.Other */
+:root:not([data-theme=light]) .hl .py { color: #79C0FF } /* Name.Property */
+:root:not([data-theme=light]) .hl .nt { color: #7EE787 } /* Name.Tag */
+:root:not([data-theme=light]) .hl .nv { color: #79C0FF } /* Name.Variable */
+:root:not([data-theme=light]) .hl .ow { color: #FF7B72; font-weight: bold } /* Operator.Word */
+:root:not([data-theme=light]) .hl .pm { color: #E6EDF3 } /* Punctuation.Marker */
+:root:not([data-theme=light]) .hl .w { color: #6E7681 } /* Text.Whitespace */
+:root:not([data-theme=light]) .hl .mb { color: #A5D6FF } /* Literal.Number.Bin */
+:root:not([data-theme=light]) .hl .mf { color: #A5D6FF } /* Literal.Number.Float */
+:root:not([data-theme=light]) .hl .mh { color: #A5D6FF } /* Literal.Number.Hex */
+:root:not([data-theme=light]) .hl .mi { color: #A5D6FF } /* Literal.Number.Integer */
+:root:not([data-theme=light]) .hl .mo { color: #A5D6FF } /* Literal.Number.Oct */
+:root:not([data-theme=light]) .hl .sa { color: #79C0FF } /* Literal.String.Affix */
+:root:not([data-theme=light]) .hl .sb { color: #A5D6FF } /* Literal.String.Backtick */
+:root:not([data-theme=light]) .hl .sc { color: #A5D6FF } /* Literal.String.Char */
+:root:not([data-theme=light]) .hl .dl { color: #79C0FF } /* Literal.String.Delimiter */
+:root:not([data-theme=light]) .hl .sd { color: #A5D6FF } /* Literal.String.Doc */
+:root:not([data-theme=light]) .hl .s2 { color: #A5D6FF } /* Literal.String.Double */
+:root:not([data-theme=light]) .hl .se { color: #79C0FF } /* Literal.String.Escape */
+:root:not([data-theme=light]) .hl .sh { color: #79C0FF } /* Literal.String.Heredoc */
+:root:not([data-theme=light]) .hl .si { color: #A5D6FF } /* Literal.String.Interpol */
+:root:not([data-theme=light]) .hl .sx { color: #A5D6FF } /* Literal.String.Other */
+:root:not([data-theme=light]) .hl .sr { color: #79C0FF } /* Literal.String.Regex */
+:root:not([data-theme=light]) .hl .s1 { color: #A5D6FF } /* Literal.String.Single */
+:root:not([data-theme=light]) .hl .ss { color: #A5D6FF } /* Literal.String.Symbol */
+:root:not([data-theme=light]) .hl .bp { color: #E6EDF3 } /* Name.Builtin.Pseudo */
+:root:not([data-theme=light]) .hl .fm { color: #D2A8FF; font-weight: bold } /* Name.Function.Magic */
+:root:not([data-theme=light]) .hl .vc { color: #79C0FF } /* Name.Variable.Class */
+:root:not([data-theme=light]) .hl .vg { color: #79C0FF } /* Name.Variable.Global */
+:root:not([data-theme=light]) .hl .vi { color: #79C0FF } /* Name.Variable.Instance */
+:root:not([data-theme=light]) .hl .vm { color: #79C0FF } /* Name.Variable.Magic */
+:root:not([data-theme=light]) .hl .il { color: #A5D6FF } /* Literal.Number.Integer.Long */
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: #6e7681; background-color: #0d1117; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: #6e7681; background-color: #0d1117; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #e6edf3; background-color: #6e7681; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #e6edf3; background-color: #6e7681; padding-left: 5px; padding-right: 5px; }
+:root[data-theme=dark] .hl .hll { background-color: #6e7681 }
+:root[data-theme=dark] .hl { background: #0d1117; color: #E6EDF3 }
+:root[data-theme=dark] .hl .c { color: #8B949E; font-style: italic } /* Comment */
+:root[data-theme=dark] .hl .err { color: #F85149 } /* Error */
+:root[data-theme=dark] .hl .esc { color: #E6EDF3 } /* Escape */
+:root[data-theme=dark] .hl .g { color: #E6EDF3 } /* Generic */
+:root[data-theme=dark] .hl .k { color: #FF7B72 } /* Keyword */
+:root[data-theme=dark] .hl .l { color: #A5D6FF } /* Literal */
+:root[data-theme=dark] .hl .n { color: #E6EDF3 } /* Name */
+:root[data-theme=dark] .hl .o { color: #FF7B72; font-weight: bold } /* Operator */
+:root[data-theme=dark] .hl .x { color: #E6EDF3 } /* Other */
+:root[data-theme=dark] .hl .p { color: #E6EDF3 } /* Punctuation */
+:root[data-theme=dark] .hl .ch { color: #8B949E; font-style: italic } /* Comment.Hashbang */
+:root[data-theme=dark] .hl .cm { color: #8B949E; font-style: italic } /* Comment.Multiline */
+:root[data-theme=dark] .hl .cp { color: #8B949E; font-weight: bold; font-style: italic } /* Comment.Preproc */
+:root[data-theme=dark] .hl .cpf { color: #8B949E; font-style: italic } /* Comment.PreprocFile */
+:root[data-theme=dark] .hl .c1 { color: #8B949E; font-style: italic } /* Comment.Single */
+:root[data-theme=dark] .hl .cs { color: #8B949E; font-weight: bold; font-style: italic } /* Comment.Special */
+:root[data-theme=dark] .hl .gd { color: #FFA198; background-color: #490202 } /* Generic.Deleted */
+:root[data-theme=dark] .hl .ge { color: #E6EDF3; font-style: italic } /* Generic.Emph */
+:root[data-theme=dark] .hl .ges { color: #E6EDF3; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+:root[data-theme=dark] .hl .gr { color: #FFA198 } /* Generic.Error */
+:root[data-theme=dark] .hl .gh { color: #79C0FF; font-weight: bold } /* Generic.Heading */
+:root[data-theme=dark] .hl .gi { color: #56D364; background-color: #0F5323 } /* Generic.Inserted */
+:root[data-theme=dark] .hl .go { color: #8B949E } /* Generic.Output */
+:root[data-theme=dark] .hl .gp { color: #8B949E } /* Generic.Prompt */
+:root[data-theme=dark] .hl .gs { color: #E6EDF3; font-weight: bold } /* Generic.Strong */
+:root[data-theme=dark] .hl .gu { color: #79C0FF } /* Generic.Subheading */
+:root[data-theme=dark] .hl .gt { color: #FF7B72 } /* Generic.Traceback */
+:root[data-theme=dark] .hl .g-Underline { color: #E6EDF3; text-decoration: underline } /* Generic.Underline */
+:root[data-theme=dark] .hl .kc { color: #79C0FF } /* Keyword.Constant */
+:root[data-theme=dark] .hl .kd { color: #FF7B72 } /* Keyword.Declaration */
+:root[data-theme=dark] .hl .kn { color: #FF7B72 } /* Keyword.Namespace */
+:root[data-theme=dark] .hl .kp { color: #79C0FF } /* Keyword.Pseudo */
+:root[data-theme=dark] .hl .kr { color: #FF7B72 } /* Keyword.Reserved */
+:root[data-theme=dark] .hl .kt { color: #FF7B72 } /* Keyword.Type */
+:root[data-theme=dark] .hl .ld { color: #79C0FF } /* Literal.Date */
+:root[data-theme=dark] .hl .m { color: #A5D6FF } /* Literal.Number */
+:root[data-theme=dark] .hl .s { color: #A5D6FF } /* Literal.String */
+:root[data-theme=dark] .hl .na { color: #E6EDF3 } /* Name.Attribute */
+:root[data-theme=dark] .hl .nb { color: #E6EDF3 } /* Name.Builtin */
+:root[data-theme=dark] .hl .nc { color: #F0883E; font-weight: bold } /* Name.Class */
+:root[data-theme=dark] .hl .no { color: #79C0FF; font-weight: bold } /* Name.Constant */
+:root[data-theme=dark] .hl .nd { color: #D2A8FF; font-weight: bold } /* Name.Decorator */
+:root[data-theme=dark] .hl .ni { color: #FFA657 } /* Name.Entity */
+:root[data-theme=dark] .hl .ne { color: #F0883E; font-weight: bold } /* Name.Exception */
+:root[data-theme=dark] .hl .nf { color: #D2A8FF; font-weight: bold } /* Name.Function */
+:root[data-theme=dark] .hl .nl { color: #79C0FF; font-weight: bold } /* Name.Label */
+:root[data-theme=dark] .hl .nn { color: #FF7B72 } /* Name.Namespace */
+:root[data-theme=dark] .hl .nx { color: #E6EDF3 } /* Name.Other */
+:root[data-theme=dark] .hl .py { color: #79C0FF } /* Name.Property */
+:root[data-theme=dark] .hl .nt { color: #7EE787 } /* Name.Tag */
+:root[data-theme=dark] .hl .nv { color: #79C0FF } /* Name.Variable */
+:root[data-theme=dark] .hl .ow { color: #FF7B72; font-weight: bold } /* Operator.Word */
+:root[data-theme=dark] .hl .pm { color: #E6EDF3 } /* Punctuation.Marker */
+:root[data-theme=dark] .hl .w { color: #6E7681 } /* Text.Whitespace */
+:root[data-theme=dark] .hl .mb { color: #A5D6FF } /* Literal.Number.Bin */
+:root[data-theme=dark] .hl .mf { color: #A5D6FF } /* Literal.Number.Float */
+:root[data-theme=dark] .hl .mh { color: #A5D6FF } /* Literal.Number.Hex */
+:root[data-theme=dark] .hl .mi { color: #A5D6FF } /* Literal.Number.Integer */
+:root[data-theme=dark] .hl .mo { color: #A5D6FF } /* Literal.Number.Oct */
+:root[data-theme=dark] .hl .sa { color: #79C0FF } /* Literal.String.Affix */
+:root[data-theme=dark] .hl .sb { color: #A5D6FF } /* Literal.String.Backtick */
+:root[data-theme=dark] .hl .sc { color: #A5D6FF } /* Literal.String.Char */
+:root[data-theme=dark] .hl .dl { color: #79C0FF } /* Literal.String.Delimiter */
+:root[data-theme=dark] .hl .sd { color: #A5D6FF } /* Literal.String.Doc */
+:root[data-theme=dark] .hl .s2 { color: #A5D6FF } /* Literal.String.Double */
+:root[data-theme=dark] .hl .se { color: #79C0FF } /* Literal.String.Escape */
+:root[data-theme=dark] .hl .sh { color: #79C0FF } /* Literal.String.Heredoc */
+:root[data-theme=dark] .hl .si { color: #A5D6FF } /* Literal.String.Interpol */
+:root[data-theme=dark] .hl .sx { color: #A5D6FF } /* Literal.String.Other */
+:root[data-theme=dark] .hl .sr { color: #79C0FF } /* Literal.String.Regex */
+:root[data-theme=dark] .hl .s1 { color: #A5D6FF } /* Literal.String.Single */
+:root[data-theme=dark] .hl .ss { color: #A5D6FF } /* Literal.String.Symbol */
+:root[data-theme=dark] .hl .bp { color: #E6EDF3 } /* Name.Builtin.Pseudo */
+:root[data-theme=dark] .hl .fm { color: #D2A8FF; font-weight: bold } /* Name.Function.Magic */
+:root[data-theme=dark] .hl .vc { color: #79C0FF } /* Name.Variable.Class */
+:root[data-theme=dark] .hl .vg { color: #79C0FF } /* Name.Variable.Global */
+:root[data-theme=dark] .hl .vi { color: #79C0FF } /* Name.Variable.Instance */
+:root[data-theme=dark] .hl .vm { color: #79C0FF } /* Name.Variable.Magic */
+:root[data-theme=dark] .hl .il { color: #A5D6FF } /* Literal.Number.Integer.Long */
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  nav.toc { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 12px 16px; display: none; }
+  nav.toc.open { display: block; }
+  .menu-btn { display: inline-block; }
+  main { padding: 16px 16px 60px; }
+  h1 { font-size: 25px; }
+}
+@media print {
+  nav.toc, button.copy, button.theme, .menu-btn { display: none !important; }
+  .layout { display: block; }
+  main { padding: 0; }
+  .code, figure.diagram, table { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc"><p class="toc-title">Sadržaj</p><ul><li class="h2"><a href="#opis">Opis</a></li><li class="h2"><a href="#1-model">1. Model</a></li><li class="h2"><a href="#2-endpointi">2. Endpointi</a></li><li class="h2"><a href="#3-post-productreturns">3. POST /ProductReturns</a></li><li class="h3"><a href="#pravila">Pravila</a></li><li class="h3"><a href="#izracun">Izračun</a></li><li class="h2"><a href="#4-get-productreturns-id">4. GET /ProductReturns/{id}</a></li><li class="h2"><a href="#5-get-productreturns">5. GET /ProductReturns</a></li><li class="h2"><a href="#6-delete-productreturns-id">6. DELETE /ProductReturns/{id}</a></li><li class="h2"><a href="#provjera-u-swaggeru">Provjera u Swaggeru</a></li><li class="h2"><a href="#rubrika-za-samoprocjenu-20-bodova">Rubrika za samoprocjenu (20 bodova)</a></li></ul></nav>
+<main>
+<header class="top">
+<div><h1>Probni parcijalni: povrat robe</h1></div>
+<div><button class="menu-btn theme" type="button" id="menu">Sadržaj</button>
+<button class="theme" type="button" id="theme" title="Svijetla / tamna tema">Tema</button></div>
+</header>
+<p>Probni parcijalni ima oblik praktičnog dijela I parcijalnog ispita (30.11.2026.) i obuhvata samo rad na backendu prema gradivu s vježbi, a rezultat se provjerava u Swaggeru. Za rad je predviđeno 100 minuta. Probni parcijalni se ne boduje. Rubrika na kraju služi za samoprocjenu i zajednički pregled nakon rada.</p><p><strong>Početni kod</strong> nalazi se u arhivi <code>Probni-parcijalni-Market-Backend.zip</code> na stranici s materijalima (Market Backend iz V06, .NET 8). Arhivu je potrebno raspakovati u folder s kratkom putanjom, npr. <code>C:\RS1\Probni</code>. Pri prvom pokretanju API kreira bazu podataka <code>Market_Probni</code> i primjenjuje migracije.</p><h2 id="opis">Opis</h2><p>Kupac vraća kupljenu robu. Povrat ima zaglavlje (roditelj) i jednu ili više stavki (djeca). Povrat ne mijenja zalihu ni cijenu proizvoda. Proizvodi i njihove cijene čitaju se iz <code>GET /Products</code>.</p><h2 id="1-model">1. Model</h2><p><code>ProductReturnEntity : BaseEntity</code> (povrat)</p><div class="table-wrap"><table><thead><tr><th>Polje</th><th>Tip i značenje</th></tr></thead><tbody><tr><td><code>Code</code></td><td><code>string</code>, do 20 znakova, oznaka povrata</td></tr><tr><td><code>CustomerName</code></td><td><code>string</code>, do 100 znakova, kupac</td></tr><tr><td><code>ReturnDate</code></td><td>datum povrata bez vremena (<code>DateOnly</code>)</td></tr><tr><td><code>ItemsCount</code></td><td><code>int</code>, broj stavki</td></tr><tr><td><code>RefundAmount</code></td><td><code>decimal(18,2)</code>, iznos povrata</td></tr><tr><td><code>Items</code></td><td>kolekcija stavki</td></tr></tbody></table></div><p><code>ProductReturnItemEntity : BaseEntity</code> (stavka povrata)</p><div class="table-wrap"><table><thead><tr><th>Polje</th><th>Tip i značenje</th></tr></thead><tbody><tr><td><code>ProductReturnId</code></td><td>strani ključ (FK) prema povratu</td></tr><tr><td><code>ProductId</code></td><td>strani ključ (FK) prema proizvodu</td></tr><tr><td><code>Quantity</code></td><td><code>int</code>, količina</td></tr><tr><td><code>UnitPrice</code></td><td><code>decimal(18,2)</code>, cijena proizvoda pročitana na backendu</td></tr><tr><td><code>LineAmount</code></td><td><code>decimal(18,2)</code>, iznos stavke</td></tr></tbody></table></div><ul><li>Stavka ne postoji bez povrata. Za strani ključ prema proizvodu postaviti <code>Restrict</code>. Kolekcija u entitetu <code>ProductEntity</code> nije potrebna, pa se koristi <code>WithMany()</code> kao u <code>OrderItemConfiguration</code>.</li><li>Dodati <code>DbSet</code> za oba entiteta u <code>IAppDbContext</code> i <code>DatabaseContext</code>.</li><li>Dodati migraciju i pregledati je prije pokretanja.</li></ul><h2 id="2-endpointi">2. Endpointi</h2><div class="table-wrap"><table><thead><tr><th>Endpoint</th><th>Pristup</th><th>Uspjeh</th></tr></thead><tbody><tr><td><code>GET /ProductReturns</code></td><td>prijavljeni korisnik</td><td><code>200</code>, lista s pagingom</td></tr><tr><td><code>GET /ProductReturns/{id}</code></td><td>prijavljeni korisnik</td><td><code>200</code>, povrat sa stavkama</td></tr><tr><td><code>POST /ProductReturns</code></td><td>samo administrator</td><td><code>201</code> s <code>{ &quot;id&quot;: … }</code></td></tr><tr><td><code>DELETE /ProductReturns/{id}</code></td><td>samo administrator</td><td><code>204</code></td></tr></tbody></table></div><p>Za pristup samo administratoru koristi se <code>[Authorize(Policy = PolicyNames.Admin)]</code> kao kod <code>POST /ProductCategories</code>.</p><h2 id="3-post-productreturns">3. <code>POST /ProductReturns</code></h2><p>Propisani su ruta i nazivi polja iz primjera. U polju <code>returnDate</code> šalje se današnji datum.</p><div class="code"><div class="code-head"><span class="file muted">HTTP</span><button class="copy" type="button" aria-label="Kopiraj kod">Kopiraj</button></div><pre><code class="hl"><span class="k">POST</span> <span class="na">/ProductReturns</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="nt">"code"</span><span class="p">:</span><span class="w"> </span><span class="s2">"RET-0001"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"customerName"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Kancelarija Plus d.o.o."</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"returnDate"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-11-26"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"items"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"productId"</span><span class="p">:</span><span class="w"> </span><span class="mi">13</span><span class="p">,</span><span class="w"> </span><span class="nt">"quantity"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"productId"</span><span class="p">:</span><span class="w"> </span><span class="mi">6</span><span class="p">,</span><span class="w"> </span><span class="nt">"quantity"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span></code></pre></div><h3 id="pravila">Pravila</h3><p>Validator ne pristupa bazi podataka. Provjere koje zahtijevaju pristup bazi podataka obavljaju se u handleru.</p><div class="table-wrap"><table><thead><tr><th>Pravilo</th><th>Gdje se provjerava</th><th>Status</th></tr></thead><tbody><tr><td><code>code</code> je obavezan i nakon <code>Trim</code> sastoji se od prefiksa <code>RET-</code> i četiri cifre (npr. <code>RET-0001</code>)</td><td>validator</td><td><code>400</code></td></tr><tr><td><code>customerName</code> je obavezan i nakon <code>Trim</code> ima od 2 do 100 znakova</td><td>validator</td><td><code>400</code></td></tr><tr><td><code>returnDate</code> je obavezan, nije u budućnosti i nije stariji od 30 dana (prema UTC datumu)</td><td>validator</td><td><code>400</code></td></tr><tr><td>Povrat ima najmanje jednu stavku</td><td>validator</td><td><code>400</code></td></tr><tr><td>U svakoj stavci <code>productId</code> mora biti veći od 0, a <code>quantity</code> cijeli broj od 1 do 20</td><td>validator</td><td><code>400</code></td></tr><tr><td>Isti proizvod pojavljuje se najviše jednom</td><td>validator</td><td><code>400</code></td></tr><tr><td><code>code</code> je nakon <code>Trim</code> jedinstven među neobrisanim povratima</td><td>handler</td><td><code>409</code></td></tr><tr><td>Svaki proizvod iz zahtjeva postoji</td><td>handler</td><td><code>404</code></td></tr><tr><td>Iznos povrata (<code>RefundAmount</code>) nije veći od 10.000,00</td><td>handler</td><td><code>409</code></td></tr></tbody></table></div><p>Zahtjev bez nekog od obaveznih polja vraća <code>400</code>, a ne <code>500</code>.</p><h3 id="izracun">Izračun</h3><p>Klijent šalje samo oznaku, kupca, datum i parove <code>productId</code>/<code>quantity</code>. Sve ostale vrijednosti računa backend.</p><ul><li><code>UnitPrice = Product.Price</code> (cijena iz baze podataka u trenutku snimanja)</li><li><code>LineAmount = Round(Quantity × UnitPrice, 2, AwayFromZero)</code></li><li><code>ItemsCount</code> je broj stavki, a <code>RefundAmount</code> je zbir vrijednosti <code>LineAmount</code> svih stavki.</li></ul><p>U primjeru iznosi stavki su 2 × 899,00 = 1.798,00 i 1 × 1.899,00 = 1.899,00. <code>RefundAmount</code> iznosi 3.697,00, a <code>ItemsCount</code> je 2.</p><p>Ako bilo koja provjera ne uspije, ne snimaju se ni povrat ni njegove stavke. Dovoljno je obaviti sve provjere prije jednog poziva <code>SaveChangesAsync</code>, kao u <code>CreateOrderCommandHandler</code>.</p><h2 id="4-get-productreturns-id">4. <code>GET /ProductReturns/{id}</code></h2><p>Odgovor sadrži polja povrata (<code>id</code>, <code>code</code>, <code>customerName</code>, <code>returnDate</code>, <code>itemsCount</code>, <code>refundAmount</code>, <code>createdAtUtc</code>) i stavke poredane po ID-u (polja <code>id</code>, <code>productId</code>, <code>productName</code>, <code>quantity</code>, <code>unitPrice</code>, <code>lineAmount</code>). Za nepostojeći ili obrisani povrat vraća se <code>404</code>.</p><h2 id="5-get-productreturns">5. <code>GET /ProductReturns</code></h2><ul><li>Paging se primjenjuje kao u starteru (<code>BasePagedQuery</code>, <code>PageResult</code>).</li><li>Sortira se opadajuće prvo po <code>ReturnDate</code>, a zatim po <code>Id</code>.</li><li>Filter <code>Search</code> primjenjuje <code>Trim</code> na tekst pretrage i traži ga u oznaci ili kupcu, bez obzira na velika i mala slova.</li><li>Filter <code>ProductId</code> obuhvata samo povrate sa stavkom za taj proizvod.</li><li>Filteri su opcionalni i kombinuju se (ako se koriste oba, moraju biti zadovoljena oba uslova).</li><li>Lista sadrži polja <code>id</code>, <code>code</code>, <code>customerName</code>, <code>returnDate</code>, <code>itemsCount</code>, <code>refundAmount</code>.</li></ul><h2 id="6-delete-productreturns-id">6. <code>DELETE /ProductReturns/{id}</code></h2><ul><li>Za nepostojeći ili obrisani povrat vraća se <code>404</code>.</li><li>Ako je <code>returnDate</code> stariji od 7 dana, povrat se ne može obrisati i vraća se <code>409</code>.</li><li>Pri brisanju se na povratu i svim njegovim stavkama postavlja <code>IsDeleted = true</code> (soft delete). Odgovor je <code>204</code>.</li><li>Oznaka obrisanog povrata može se ponovo koristiti.</li></ul><h2 id="provjera-u-swaggeru">Provjera u Swaggeru</h2><p>Za prijavu se šalje <code>POST /api/auth/login</code> s adresom <code>admin@market.local</code> i lozinkom <code>Admin123!</code>, a zatim se odabire <strong>Authorize</strong>. Račun <code>string</code> / <code>string</code> nema administratorske ovlasti.</p><div class="table-wrap"><table><thead><tr><th>Zahtjev</th><th>Očekivani rezultat</th></tr></thead><tbody><tr><td><code>POST</code> s tijelom iz primjera (današnji datum)</td><td><code>201</code>. <code>GET /ProductReturns/{id}</code> prikazuje cijene stavki, <code>itemsCount</code> = 2 i <code>refundAmount</code> = 3697.00</td></tr><tr><td>Ponovljeni <code>POST</code> s istom oznakom</td><td><code>409</code></td></tr><tr><td><code>POST</code> s oznakom <code>ret-0002</code> ili <code>RET-02</code></td><td><code>400</code>, greška u polju <code>code</code></td></tr><tr><td><code>POST</code> s datumom za sutra ili datumom starim 31 dan</td><td><code>400</code>, greška u polju <code>returnDate</code></td></tr><tr><td><code>POST</code> bez polja <code>returnDate</code></td><td><code>400</code></td></tr><tr><td><code>POST</code> s istim proizvodom u dvije stavke</td><td><code>400</code>, greška u polju <code>items</code></td></tr><tr><td><code>POST</code> s količinom 0, 21 ili 1.5</td><td><code>400</code></td></tr><tr><td><code>POST</code> s nepostojećim proizvodom (npr. <code>99999</code>) u jednoj stavci</td><td><code>404</code>. <code>GET /ProductReturns</code> ne prikazuje novi povrat</td></tr><tr><td><code>POST</code> s proizvodom <code>2</code> (3.499,00) i količinom 3</td><td><code>409</code> (10.497,00 premašuje 10.000,00)</td></tr><tr><td><code>POST</code> s tokenom računa <code>string</code></td><td><code>403</code></td></tr><tr><td><code>GET /ProductReturns?Search=ret-0001</code> i <code>GET /ProductReturns?ProductId=13</code></td><td>samo odgovarajući povrati</td></tr><tr><td><code>POST</code> s datumom od prije 10 dana, zatim <code>DELETE</code> za taj povrat</td><td><code>201</code>, zatim <code>409</code></td></tr><tr><td><code>DELETE</code> za povrat s današnjim datumom</td><td><code>204</code>. <code>GET /ProductReturns/{id}</code> vraća <code>404</code>, a povrata nema na listi</td></tr></tbody></table></div><h2 id="rubrika-za-samoprocjenu-20-bodova">Rubrika za samoprocjenu (20 bodova)</h2><div class="table-wrap"><table><thead><tr><th>Br.</th><th>Stavka</th><th>Bodovi</th></tr></thead><tbody><tr><td>1</td><td>Model (dva entiteta, konfiguracija, <code>DbSet</code> i migracija)</td><td>3</td></tr><tr><td>2</td><td>Validator za <code>POST</code>, <code>400</code> s greškom u odgovarajućem polju</td><td>3</td></tr><tr><td>3</td><td>Handler za <code>POST</code> (<code>404</code>, <code>409</code> za oznaku i iznos, cijene i iznosi, jedan poziv <code>SaveChangesAsync</code>, <code>201</code>, samo administrator)</td><td>5</td></tr><tr><td>4</td><td><code>GET /ProductReturns/{id}</code> sa stavkama i <code>404</code></td><td>2</td></tr><tr><td>5</td><td><code>GET /ProductReturns</code> (paging, sortiranje, <code>Search</code> i <code>ProductId</code>)</td><td>4</td></tr><tr><td>6</td><td><code>DELETE</code> (<code>404</code>, <code>409</code>, soft delete sa stavkama, <code>204</code>, samo administrator)</td><td>3</td></tr><tr><td></td><td><strong>Ukupno</strong></td><td><strong>20</strong></td></tr></tbody></table></div><p>Rubrika vrijedi samo za probni parcijalni. Bodovanje I parcijalnog ispita određuje nastavnik.</p>
+</main>
+</div>
+<script>
+(function () {
+  var root = document.documentElement;
+  try { var t = localStorage.getItem("rs1-theme"); if (t) root.setAttribute("data-theme", t); } catch (e) {}
+  document.getElementById("theme").addEventListener("click", function () {
+    var dark = root.getAttribute("data-theme") === "dark" ||
+      (!root.getAttribute("data-theme") && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    var next = dark ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("rs1-theme", next); } catch (e) {}
+  });
+  document.getElementById("menu").addEventListener("click", function () {
+    document.getElementById("toc").classList.toggle("open");
+  });
+  document.querySelectorAll("button.copy").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var text = b.closest(".code").querySelector("pre").innerText;
+      function done() { b.textContent = "Kopirano"; setTimeout(function () { b.textContent = "Kopiraj"; }, 1500); }
+      function fallback() {
+        var ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); done(); } catch (e) {} document.body.removeChild(ta);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+      else fallback();
+    });
+  });
+  var links = Array.prototype.slice.call(document.querySelectorAll("nav.toc a"));
+  var heads = links.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); });
+  function onScroll() {
+    var y = window.scrollY + 40, cur = 0;
+    heads.forEach(function (h, i) { if (h && h.offsetTop <= y) cur = i; });
+    links.forEach(function (a, i) { a.classList.toggle("active", i === cur); });
+  }
+  window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+})();
+</script>
+</body>
+</html>
