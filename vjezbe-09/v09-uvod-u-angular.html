@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="bs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vježbe 9: uvod u Angular</title>
+<style>
+:root {
+  --bg: #ffffff; --fg: #1f2328; --muted: #59636e; --line: #d1d9e0; --soft: #f6f8fa;
+  --accent: #1f6feb; --code-bg: #f6f8fa; --note-bg: #eef6ff; --note-line: #9cc4ff;
+  --th-bg: #eef2f6; --card: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1117; --fg: #e6edf3; --muted: #9198a1; --line: #30363d; --soft: #161b22;
+    --accent: #4493f8; --code-bg: #161b22; --note-bg: #0f2742; --note-line: #2f6fbd;
+    --th-bg: #1c2330; --card: #ffffff;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1117; --fg: #e6edf3; --muted: #9198a1; --line: #30363d; --soft: #161b22;
+  --accent: #4493f8; --code-bg: #161b22; --note-bg: #0f2742; --note-line: #2f6fbd;
+  --th-bg: #1c2330; --card: #ffffff;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 16px; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.6 "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif; }
+.layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); max-width: 1200px; margin: 0 auto; }
+nav.toc { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto;
+  padding: 28px 18px 28px 20px; border-right: 1px solid var(--line); font-size: 14px; }
+nav.toc .toc-title { font-weight: 600; margin: 0 0 10px; }
+nav.toc ul { list-style: none; padding: 0; margin: 0; }
+nav.toc li { margin: 2px 0; }
+nav.toc li.h3 { padding-left: 14px; font-size: 13px; }
+nav.toc a { color: var(--muted); text-decoration: none; display: block; padding: 2px 6px; border-radius: 6px; }
+nav.toc a:hover { color: var(--fg); background: var(--soft); }
+nav.toc a.active { color: var(--accent); background: var(--soft); }
+main { padding: 28px 40px 80px; min-width: 0; }
+header.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+h1 { font-size: 30px; line-height: 1.25; margin: 0 0 6px; }
+.subtitle { color: var(--muted); margin: 0 0 24px; }
+h2 { font-size: 23px; margin: 44px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+h3 { font-size: 18.5px; margin: 32px 0 8px; }
+h4 { font-size: 16.5px; margin: 24px 0 6px; }
+p, ul, ol { margin: 8px 0 12px; }
+li { margin: 4px 0; }
+a { color: var(--accent); }
+code { font-family: "Cascadia Code", Consolas, "SFMono-Regular", Menlo, monospace; font-size: 0.88em;
+  background: var(--soft); border: 1px solid var(--line); border-radius: 5px; padding: 0.05em 0.35em; }
+:not(pre) > code { overflow-wrap: anywhere; }
+.code { margin: 12px 0 16px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--code-bg); }
+.code-head { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 6px 10px 6px 14px; border-bottom: 1px solid var(--line); background: var(--soft); font-size: 13px; }
+.code-head .file { font-family: "Cascadia Code", Consolas, monospace; font-weight: 600; }
+.code-head .muted { color: var(--muted); font-weight: 500; font-family: inherit; }
+button.copy { font: inherit; font-size: 12.5px; color: var(--fg); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 6px; padding: 3px 10px; cursor: pointer; }
+button.copy:hover { border-color: var(--accent); }
+.code pre { margin: 0; padding: 12px 14px; overflow-x: auto; }
+.code .hl, .code .hl span { background: transparent !important; }
+.code pre code { background: none; border: 0; padding: 0; font-size: 13.5px; line-height: 1.5; }
+.note { margin: 14px 0; padding: 10px 14px; background: var(--note-bg); border-left: 4px solid var(--note-line); border-radius: 6px; }
+.table-wrap { overflow-x: auto; margin: 12px 0 18px; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
+th { background: var(--th-bg); }
+figure.diagram { margin: 16px 0 20px; padding: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+figure.diagram svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+figure.diagram figcaption { color: #59636e; font-size: 13px; text-align: center; margin-top: 6px; }
+button.theme { font: inherit; font-size: 13px; color: var(--fg); background: var(--soft); border: 1px solid var(--line);
+  border-radius: 8px; padding: 5px 10px; cursor: pointer; white-space: nowrap; }
+.menu-btn { display: none; }
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.hl .hll { background-color: #ffffcc }
+.hl { background: #f8f8f8; }
+.hl .c { color: #3D7B7B; font-style: italic } /* Comment */
+.hl .err { border: 1px solid #F00 } /* Error */
+.hl .k { color: #008000; font-weight: bold } /* Keyword */
+.hl .o { color: #666 } /* Operator */
+.hl .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.hl .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.hl .cp { color: #9C6500 } /* Comment.Preproc */
+.hl .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.hl .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.hl .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.hl .gd { color: #A00000 } /* Generic.Deleted */
+.hl .ge { font-style: italic } /* Generic.Emph */
+.hl .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.hl .gr { color: #E40000 } /* Generic.Error */
+.hl .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.hl .gi { color: #008400 } /* Generic.Inserted */
+.hl .go { color: #717171 } /* Generic.Output */
+.hl .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.hl .gs { font-weight: bold } /* Generic.Strong */
+.hl .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.hl .gt { color: #04D } /* Generic.Traceback */
+.hl .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.hl .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.hl .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.hl .kp { color: #008000 } /* Keyword.Pseudo */
+.hl .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.hl .kt { color: #B00040 } /* Keyword.Type */
+.hl .m { color: #666 } /* Literal.Number */
+.hl .s { color: #BA2121 } /* Literal.String */
+.hl .na { color: #687822 } /* Name.Attribute */
+.hl .nb { color: #008000 } /* Name.Builtin */
+.hl .nc { color: #00F; font-weight: bold } /* Name.Class */
+.hl .no { color: #800 } /* Name.Constant */
+.hl .nd { color: #A2F } /* Name.Decorator */
+.hl .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.hl .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.hl .nf { color: #00F } /* Name.Function */
+.hl .nl { color: #767600 } /* Name.Label */
+.hl .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.hl .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.hl .nv { color: #19177C } /* Name.Variable */
+.hl .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.hl .w { color: #BBB } /* Text.Whitespace */
+.hl .mb { color: #666 } /* Literal.Number.Bin */
+.hl .mf { color: #666 } /* Literal.Number.Float */
+.hl .mh { color: #666 } /* Literal.Number.Hex */
+.hl .mi { color: #666 } /* Literal.Number.Integer */
+.hl .mo { color: #666 } /* Literal.Number.Oct */
+.hl .sa { color: #BA2121 } /* Literal.String.Affix */
+.hl .sb { color: #BA2121 } /* Literal.String.Backtick */
+.hl .sc { color: #BA2121 } /* Literal.String.Char */
+.hl .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.hl .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.hl .s2 { color: #BA2121 } /* Literal.String.Double */
+.hl .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.hl .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.hl .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.hl .sx { color: #008000 } /* Literal.String.Other */
+.hl .sr { color: #A45A77 } /* Literal.String.Regex */
+.hl .s1 { color: #BA2121 } /* Literal.String.Single */
+.hl .ss { color: #19177C } /* Literal.String.Symbol */
+.hl .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.hl .fm { color: #00F } /* Name.Function.Magic */
+.hl .vc { color: #19177C } /* Name.Variable.Class */
+.hl .vg { color: #19177C } /* Name.Variable.Global */
+.hl .vi { color: #19177C } /* Name.Variable.Instance */
+.hl .vm { color: #19177C } /* Name.Variable.Magic */
+.hl .il { color: #666 } /* Literal.Number.Integer.Long */
+@media (prefers-color-scheme: dark) {
+pre { line-height: 125%; }
+td.linenos .normal { color: #6e7681; background-color: #0d1117; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: #6e7681; background-color: #0d1117; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #e6edf3; background-color: #6e7681; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #e6edf3; background-color: #6e7681; padding-left: 5px; padding-right: 5px; }
+:root:not([data-theme=light]) .hl .hll { background-color: #6e7681 }
+:root:not([data-theme=light]) .hl { background: #0d1117; color: #E6EDF3 }
+:root:not([data-theme=light]) .hl .c { color: #8B949E; font-style: italic } /* Comment */
+:root:not([data-theme=light]) .hl .err { color: #F85149 } /* Error */
+:root:not([data-theme=light]) .hl .esc { color: #E6EDF3 } /* Escape */
+:root:not([data-theme=light]) .hl .g { color: #E6EDF3 } /* Generic */
+:root:not([data-theme=light]) .hl .k { color: #FF7B72 } /* Keyword */
+:root:not([data-theme=light]) .hl .l { color: #A5D6FF } /* Literal */
+:root:not([data-theme=light]) .hl .n { color: #E6EDF3 } /* Name */
+:root:not([data-theme=light]) .hl .o { color: #FF7B72; font-weight: bold } /* Operator */
+:root:not([data-theme=light]) .hl .x { color: #E6EDF3 } /* Other */
+:root:not([data-theme=light]) .hl .p { color: #E6EDF3 } /* Punctuation */
+:root:not([data-theme=light]) .hl .ch { color: #8B949E; font-style: italic } /* Comment.Hashbang */
+:root:not([data-theme=light]) .hl .cm { color: #8B949E; font-style: italic } /* Comment.Multiline */
+:root:not([data-theme=light]) .hl .cp { color: #8B949E; font-weight: bold; font-style: italic } /* Comment.Preproc */
+:root:not([data-theme=light]) .hl .cpf { color: #8B949E; font-style: italic } /* Comment.PreprocFile */
+:root:not([data-theme=light]) .hl .c1 { color: #8B949E; font-style: italic } /* Comment.Single */
+:root:not([data-theme=light]) .hl .cs { color: #8B949E; font-weight: bold; font-style: italic } /* Comment.Special */
+:root:not([data-theme=light]) .hl .gd { color: #FFA198; background-color: #490202 } /* Generic.Deleted */
+:root:not([data-theme=light]) .hl .ge { color: #E6EDF3; font-style: italic } /* Generic.Emph */
+:root:not([data-theme=light]) .hl .ges { color: #E6EDF3; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+:root:not([data-theme=light]) .hl .gr { color: #FFA198 } /* Generic.Error */
+:root:not([data-theme=light]) .hl .gh { color: #79C0FF; font-weight: bold } /* Generic.Heading */
+:root:not([data-theme=light]) .hl .gi { color: #56D364; background-color: #0F5323 } /* Generic.Inserted */
+:root:not([data-theme=light]) .hl .go { color: #8B949E } /* Generic.Output */
+:root:not([data-theme=light]) .hl .gp { color: #8B949E } /* Generic.Prompt */
+:root:not([data-theme=light]) .hl .gs { color: #E6EDF3; font-weight: bold } /* Generic.Strong */
+:root:not([data-theme=light]) .hl .gu { color: #79C0FF } /* Generic.Subheading */
+:root:not([data-theme=light]) .hl .gt { color: #FF7B72 } /* Generic.Traceback */
+:root:not([data-theme=light]) .hl .g-Underline { color: #E6EDF3; text-decoration: underline } /* Generic.Underline */
+:root:not([data-theme=light]) .hl .kc { color: #79C0FF } /* Keyword.Constant */
+:root:not([data-theme=light]) .hl .kd { color: #FF7B72 } /* Keyword.Declaration */
+:root:not([data-theme=light]) .hl .kn { color: #FF7B72 } /* Keyword.Namespace */
+:root:not([data-theme=light]) .hl .kp { color: #79C0FF } /* Keyword.Pseudo */
+:root:not([data-theme=light]) .hl .kr { color: #FF7B72 } /* Keyword.Reserved */
+:root:not([data-theme=light]) .hl .kt { color: #FF7B72 } /* Keyword.Type */
+:root:not([data-theme=light]) .hl .ld { color: #79C0FF } /* Literal.Date */
+:root:not([data-theme=light]) .hl .m { color: #A5D6FF } /* Literal.Number */
+:root:not([data-theme=light]) .hl .s { color: #A5D6FF } /* Literal.String */
+:root:not([data-theme=light]) .hl .na { color: #E6EDF3 } /* Name.Attribute */
+:root:not([data-theme=light]) .hl .nb { color: #E6EDF3 } /* Name.Builtin */
+:root:not([data-theme=light]) .hl .nc { color: #F0883E; font-weight: bold } /* Name.Class */
+:root:not([data-theme=light]) .hl .no { color: #79C0FF; font-weight: bold } /* Name.Constant */
+:root:not([data-theme=light]) .hl .nd { color: #D2A8FF; font-weight: bold } /* Name.Decorator */
+:root:not([data-theme=light]) .hl .ni { color: #FFA657 } /* Name.Entity */
+:root:not([data-theme=light]) .hl .ne { color: #F0883E; font-weight: bold } /* Name.Exception */
+:root:not([data-theme=light]) .hl .nf { color: #D2A8FF; font-weight: bold } /* Name.Function */
+:root:not([data-theme=light]) .hl .nl { color: #79C0FF; font-weight: bold } /* Name.Label */
+:root:not([data-theme=light]) .hl .nn { color: #FF7B72 } /* Name.Namespace */
+:root:not([data-theme=light]) .hl .nx { color: #E6EDF3 } /* Name.Other */
+:root:not([data-theme=light]) .hl .py { color: #79C0FF } /* Name.Property */
+:root:not([data-theme=light]) .hl .nt { color: #7EE787 } /* Name.Tag */
+:root:not([data-theme=light]) .hl .nv { color: #79C0FF } /* Name.Variable */
+:root:not([data-theme=light]) .hl .ow { color: #FF7B72; font-weight: bold } /* Operator.Word */
+:root:not([data-theme=light]) .hl .pm { color: #E6EDF3 } /* Punctuation.Marker */
+:root:not([data-theme=light]) .hl .w { color: #6E7681 } /* Text.Whitespace */
+:root:not([data-theme=light]) .hl .mb { color: #A5D6FF } /* Literal.Number.Bin */
+:root:not([data-theme=light]) .hl .mf { color: #A5D6FF } /* Literal.Number.Float */
+:root:not([data-theme=light]) .hl .mh { color: #A5D6FF } /* Literal.Number.Hex */
+:root:not([data-theme=light]) .hl .mi { color: #A5D6FF } /* Literal.Number.Integer */
+:root:not([data-theme=light]) .hl .mo { color: #A5D6FF } /* Literal.Number.Oct */
+:root:not([data-theme=light]) .hl .sa { color: #79C0FF } /* Literal.String.Affix */
+:root:not([data-theme=light]) .hl .sb { color: #A5D6FF } /* Literal.String.Backtick */
+:root:not([data-theme=light]) .hl .sc { color: #A5D6FF } /* Literal.String.Char */
+:root:not([data-theme=light]) .hl .dl { color: #79C0FF } /* Literal.String.Delimiter */
+:root:not([data-theme=light]) .hl .sd { color: #A5D6FF } /* Literal.String.Doc */
+:root:not([data-theme=light]) .hl .s2 { color: #A5D6FF } /* Literal.String.Double */
+:root:not([data-theme=light]) .hl .se { color: #79C0FF } /* Literal.String.Escape */
+:root:not([data-theme=light]) .hl .sh { color: #79C0FF } /* Literal.String.Heredoc */
+:root:not([data-theme=light]) .hl .si { color: #A5D6FF } /* Literal.String.Interpol */
+:root:not([data-theme=light]) .hl .sx { color: #A5D6FF } /* Literal.String.Other */
+:root:not([data-theme=light]) .hl .sr { color: #79C0FF } /* Literal.String.Regex */
+:root:not([data-theme=light]) .hl .s1 { color: #A5D6FF } /* Literal.String.Single */
+:root:not([data-theme=light]) .hl .ss { color: #A5D6FF } /* Literal.String.Symbol */
+:root:not([data-theme=light]) .hl .bp { color: #E6EDF3 } /* Name.Builtin.Pseudo */
+:root:not([data-theme=light]) .hl .fm { color: #D2A8FF; font-weight: bold } /* Name.Function.Magic */
+:root:not([data-theme=light]) .hl .vc { color: #79C0FF } /* Name.Variable.Class */
+:root:not([data-theme=light]) .hl .vg { color: #79C0FF } /* Name.Variable.Global */
+:root:not([data-theme=light]) .hl .vi { color: #79C0FF } /* Name.Variable.Instance */
+:root:not([data-theme=light]) .hl .vm { color: #79C0FF } /* Name.Variable.Magic */
+:root:not([data-theme=light]) .hl .il { color: #A5D6FF } /* Literal.Number.Integer.Long */
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: #6e7681; background-color: #0d1117; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: #6e7681; background-color: #0d1117; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #e6edf3; background-color: #6e7681; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #e6edf3; background-color: #6e7681; padding-left: 5px; padding-right: 5px; }
+:root[data-theme=dark] .hl .hll { background-color: #6e7681 }
+:root[data-theme=dark] .hl { background: #0d1117; color: #E6EDF3 }
+:root[data-theme=dark] .hl .c { color: #8B949E; font-style: italic } /* Comment */
+:root[data-theme=dark] .hl .err { color: #F85149 } /* Error */
+:root[data-theme=dark] .hl .esc { color: #E6EDF3 } /* Escape */
+:root[data-theme=dark] .hl .g { color: #E6EDF3 } /* Generic */
+:root[data-theme=dark] .hl .k { color: #FF7B72 } /* Keyword */
+:root[data-theme=dark] .hl .l { color: #A5D6FF } /* Literal */
+:root[data-theme=dark] .hl .n { color: #E6EDF3 } /* Name */
+:root[data-theme=dark] .hl .o { color: #FF7B72; font-weight: bold } /* Operator */
+:root[data-theme=dark] .hl .x { color: #E6EDF3 } /* Other */
+:root[data-theme=dark] .hl .p { color: #E6EDF3 } /* Punctuation */
+:root[data-theme=dark] .hl .ch { color: #8B949E; font-style: italic } /* Comment.Hashbang */
+:root[data-theme=dark] .hl .cm { color: #8B949E; font-style: italic } /* Comment.Multiline */
+:root[data-theme=dark] .hl .cp { color: #8B949E; font-weight: bold; font-style: italic } /* Comment.Preproc */
+:root[data-theme=dark] .hl .cpf { color: #8B949E; font-style: italic } /* Comment.PreprocFile */
+:root[data-theme=dark] .hl .c1 { color: #8B949E; font-style: italic } /* Comment.Single */
+:root[data-theme=dark] .hl .cs { color: #8B949E; font-weight: bold; font-style: italic } /* Comment.Special */
+:root[data-theme=dark] .hl .gd { color: #FFA198; background-color: #490202 } /* Generic.Deleted */
+:root[data-theme=dark] .hl .ge { color: #E6EDF3; font-style: italic } /* Generic.Emph */
+:root[data-theme=dark] .hl .ges { color: #E6EDF3; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+:root[data-theme=dark] .hl .gr { color: #FFA198 } /* Generic.Error */
+:root[data-theme=dark] .hl .gh { color: #79C0FF; font-weight: bold } /* Generic.Heading */
+:root[data-theme=dark] .hl .gi { color: #56D364; background-color: #0F5323 } /* Generic.Inserted */
+:root[data-theme=dark] .hl .go { color: #8B949E } /* Generic.Output */
+:root[data-theme=dark] .hl .gp { color: #8B949E } /* Generic.Prompt */
+:root[data-theme=dark] .hl .gs { color: #E6EDF3; font-weight: bold } /* Generic.Strong */
+:root[data-theme=dark] .hl .gu { color: #79C0FF } /* Generic.Subheading */
+:root[data-theme=dark] .hl .gt { color: #FF7B72 } /* Generic.Traceback */
+:root[data-theme=dark] .hl .g-Underline { color: #E6EDF3; text-decoration: underline } /* Generic.Underline */
+:root[data-theme=dark] .hl .kc { color: #79C0FF } /* Keyword.Constant */
+:root[data-theme=dark] .hl .kd { color: #FF7B72 } /* Keyword.Declaration */
+:root[data-theme=dark] .hl .kn { color: #FF7B72 } /* Keyword.Namespace */
+:root[data-theme=dark] .hl .kp { color: #79C0FF } /* Keyword.Pseudo */
+:root[data-theme=dark] .hl .kr { color: #FF7B72 } /* Keyword.Reserved */
+:root[data-theme=dark] .hl .kt { color: #FF7B72 } /* Keyword.Type */
+:root[data-theme=dark] .hl .ld { color: #79C0FF } /* Literal.Date */
+:root[data-theme=dark] .hl .m { color: #A5D6FF } /* Literal.Number */
+:root[data-theme=dark] .hl .s { color: #A5D6FF } /* Literal.String */
+:root[data-theme=dark] .hl .na { color: #E6EDF3 } /* Name.Attribute */
+:root[data-theme=dark] .hl .nb { color: #E6EDF3 } /* Name.Builtin */
+:root[data-theme=dark] .hl .nc { color: #F0883E; font-weight: bold } /* Name.Class */
+:root[data-theme=dark] .hl .no { color: #79C0FF; font-weight: bold } /* Name.Constant */
+:root[data-theme=dark] .hl .nd { color: #D2A8FF; font-weight: bold } /* Name.Decorator */
+:root[data-theme=dark] .hl .ni { color: #FFA657 } /* Name.Entity */
+:root[data-theme=dark] .hl .ne { color: #F0883E; font-weight: bold } /* Name.Exception */
+:root[data-theme=dark] .hl .nf { color: #D2A8FF; font-weight: bold } /* Name.Function */
+:root[data-theme=dark] .hl .nl { color: #79C0FF; font-weight: bold } /* Name.Label */
+:root[data-theme=dark] .hl .nn { color: #FF7B72 } /* Name.Namespace */
+:root[data-theme=dark] .hl .nx { color: #E6EDF3 } /* Name.Other */
+:root[data-theme=dark] .hl .py { color: #79C0FF } /* Name.Property */
+:root[data-theme=dark] .hl .nt { color: #7EE787 } /* Name.Tag */
+:root[data-theme=dark] .hl .nv { color: #79C0FF } /* Name.Variable */
+:root[data-theme=dark] .hl .ow { color: #FF7B72; font-weight: bold } /* Operator.Word */
+:root[data-theme=dark] .hl .pm { color: #E6EDF3 } /* Punctuation.Marker */
+:root[data-theme=dark] .hl .w { color: #6E7681 } /* Text.Whitespace */
+:root[data-theme=dark] .hl .mb { color: #A5D6FF } /* Literal.Number.Bin */
+:root[data-theme=dark] .hl .mf { color: #A5D6FF } /* Literal.Number.Float */
+:root[data-theme=dark] .hl .mh { color: #A5D6FF } /* Literal.Number.Hex */
+:root[data-theme=dark] .hl .mi { color: #A5D6FF } /* Literal.Number.Integer */
+:root[data-theme=dark] .hl .mo { color: #A5D6FF } /* Literal.Number.Oct */
+:root[data-theme=dark] .hl .sa { color: #79C0FF } /* Literal.String.Affix */
+:root[data-theme=dark] .hl .sb { color: #A5D6FF } /* Literal.String.Backtick */
+:root[data-theme=dark] .hl .sc { color: #A5D6FF } /* Literal.String.Char */
+:root[data-theme=dark] .hl .dl { color: #79C0FF } /* Literal.String.Delimiter */
+:root[data-theme=dark] .hl .sd { color: #A5D6FF } /* Literal.String.Doc */
+:root[data-theme=dark] .hl .s2 { color: #A5D6FF } /* Literal.String.Double */
+:root[data-theme=dark] .hl .se { color: #79C0FF } /* Literal.String.Escape */
+:root[data-theme=dark] .hl .sh { color: #79C0FF } /* Literal.String.Heredoc */
+:root[data-theme=dark] .hl .si { color: #A5D6FF } /* Literal.String.Interpol */
+:root[data-theme=dark] .hl .sx { color: #A5D6FF } /* Literal.String.Other */
+:root[data-theme=dark] .hl .sr { color: #79C0FF } /* Literal.String.Regex */
+:root[data-theme=dark] .hl .s1 { color: #A5D6FF } /* Literal.String.Single */
+:root[data-theme=dark] .hl .ss { color: #A5D6FF } /* Literal.String.Symbol */
+:root[data-theme=dark] .hl .bp { color: #E6EDF3 } /* Name.Builtin.Pseudo */
+:root[data-theme=dark] .hl .fm { color: #D2A8FF; font-weight: bold } /* Name.Function.Magic */
+:root[data-theme=dark] .hl .vc { color: #79C0FF } /* Name.Variable.Class */
+:root[data-theme=dark] .hl .vg { color: #79C0FF } /* Name.Variable.Global */
+:root[data-theme=dark] .hl .vi { color: #79C0FF } /* Name.Variable.Instance */
+:root[data-theme=dark] .hl .vm { color: #79C0FF } /* Name.Variable.Magic */
+:root[data-theme=dark] .hl .il { color: #A5D6FF } /* Literal.Number.Integer.Long */
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  nav.toc { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 12px 16px; display: none; }
+  nav.toc.open { display: block; }
+  .menu-btn { display: inline-block; }
+  main { padding: 16px 16px 60px; }
+  h1 { font-size: 25px; }
+}
+@media print {
+  nav.toc, button.copy, button.theme, .menu-btn { display: none !important; }
+  .layout { display: block; }
+  main { padding: 0; }
+  .code, figure.diagram, table { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc"><p class="toc-title">Sadržaj</p><ul><li class="h2"><a href="#1-uloga-frontenda">1. Uloga frontenda</a></li><li class="h2"><a href="#2-node-js-i-npm">2. Node.js i npm</a></li><li class="h2"><a href="#3-angular-cli-i-novi-projekat">3. Angular CLI i novi projekat</a></li><li class="h3"><a href="#struktura-projekta">Struktura projekta</a></li><li class="h2"><a href="#4-komponenta">4. Komponenta</a></li><li class="h2"><a href="#5-data-binding">5. Data binding</a></li><li class="h2"><a href="#6-kontrola-toka-if-i-for">6. Kontrola toka: @if i @for</a></li><li class="h2"><a href="#7-pipe-ovi">7. Pipe-ovi</a></li><li class="h2"><a href="#8-zivotni-ciklus-komponente">8. Životni ciklus komponente</a></li><li class="h2"><a href="#9-primjer-tajmer-iz-javascripta-u-angularu">9. Primjer: tajmer iz JavaScripta u Angularu</a></li><li class="h3"><a href="#ako-se-brojac-ne-mijenja">Ako se brojač ne mijenja</a></li><li class="h3"><a href="#debugiranje">Debugiranje</a></li><li class="h2"><a href="#10-frontend-pocetnog-projekta">10. Frontend početnog projekta</a></li><li class="h2"><a href="#11-samostalna-vjezba-kartica-proizvoda">11. Samostalna vježba: kartica proizvoda</a></li></ul></nav>
+<main>
+<header class="top">
+<div><h1>Vježbe 9: uvod u Angular</h1></div>
+<div><button class="menu-btn theme" type="button" id="menu">Sadržaj</button>
+<button class="theme" type="button" id="theme" title="Svijetla / tamna tema">Tema</button></div>
+</header>
+<p>Dosadašnje vježbe bile su posvećene backendu. Korisnički zahtjev stiže na Web API, nakon čega aplikacija izvršava poslovnu logiku, čita i mijenja podatke u bazi podataka te vraća odgovor. Korisniku je vidljiva samo web stranica. Frontend je dio aplikacije koji korisniku prikazuje podatke, prima njegove radnje i šalje zahtjeve na Web API u obliku koji backend očekuje.</p><p>Na ovim vježbama obrađuje se frontend bez povezivanja s backendom. Cilj je usvojiti osnove Angulara kroz kreiranje projekta, izradu komponente, povezivanje podataka iz TypeScripta s HTML-om (data binding) i prenošenje jednog primjera iz čistog JavaScripta u Angular. Povezivanje s Web API-jem (<code>HttpClient</code>), rute i CORS obrađuju se na narednim vježbama.</p><h2 id="1-uloga-frontenda">1. Uloga frontenda</h2><ul><li>Korisnik pristupa aplikaciji putem web preglednika, u kojem se izvršava Angular aplikacija.</li><li>Angular šalje HTTP zahtjeve na Web API, koji čita i mijenja podatke u bazi podataka.</li><li>Frontend i backend odvojene su aplikacije s različitim adresama. U početnom projektu API radi na <code>https://localhost:7100</code>, a Angular na <code>http://localhost:4200</code>. API stoga mora dozvoliti zahtjeve s adrese frontenda (CORS).</li></ul><p>Produkcijski build Angular aplikacije smješta se u folder <code>dist/</code>. Sastoji se od statičkih fajlova (HTML, JavaScript, CSS) koji se mogu smjestiti na bilo koji web server (IIS, Apache, nginx) ili na isti server kao API. Frontend, backend i baza podataka mogu se smjestiti na tri zasebna servera ili na jedan server. Izbor zavisi od veličine i opterećenja aplikacije.</p><h2 id="2-node-js-i-npm">2. Node.js i npm</h2><p><strong>Node.js</strong> je okruženje za izvršavanje JavaScripta izvan web preglednika. Kao razvojni alat za Angular projekat, Node.js ima sljedeće uloge.</p><ul><li>Prevodi TypeScript u JavaScript i izrađuje build aplikacije.</li><li>Pokreće lokalni razvojni server, slično ekstenziji Live Server iz predmeta Web razvoj i dizajn.</li><li>Instalira pakete pomoću npm-a.</li></ul><p>Gotova Angular aplikacija izvršava se u web pregledniku. Node.js se može koristiti i za backend (npr. Express, NestJS). Na ovom predmetu backend se razvija u .NET-u.</p><p>Instalira se najnovija <strong>LTS</strong> verzija s adrese <code>https://nodejs.org</code>. Na računarima u učionici Node.js je već instaliran. Instalacija se provjerava u PowerShellu ili terminalu. Za tu provjeru ne koristi se prozor „Node.js” koji se otvara iz menija Start.</p><div class="code"><div class="code-head"><span class="file">Terminal</span><button class="copy" type="button" aria-label="Kopiraj kod">Kopiraj</button></div><pre><code class="hl"><span class="n">node</span> <span class="n">-v</span>
+<span class="n">npm</span> <span class="n">-v</span></code></pre></div><div class="note">Workload „Node.js development” u Visual Studiju ne instalira Node.js. Dodaje samo podršku za Node projekte u Visual Studiju (IntelliSense, debugger, šabloni).</div><p><strong>npm</strong> (Node Package Manager) isporučuje se uz Node.js. U projektima koji koriste JavaScript ili TypeScript npm ima istu ulogu kao NuGet u .NET projektima.</p><div class="table-wrap"><table><thead><tr><th>npm</th><th>NuGet</th></tr></thead><tbody><tr><td>JavaScript i TypeScript projekti</td><td>.NET projekti</td></tr><tr><td>spisak paketa nalazi se u fajlu <code>package.json</code></td><td>spisak paketa nalazi se u fajlu <code>.csproj</code></td></tr><tr><td>paketi se instaliraju u folder <code>node_modules</code></td><td>paketi se nalaze u globalnom NuGet cacheu</td></tr><tr><td><code>npm install naziv-paketa</code></td><td><code>dotnet add package NazivPaketa</code></td></tr></tbody></table></div><p>Folder <code>node_modules</code> sadrži sve instalirane pakete i zauzima najviše prostora u projektu (u novom projektu više od 200 MB). Ne šalje se na GitHub jer je naveden u <code>.gitignore</code> i ne predaje se na ispitu. Folder se ponovo kreira komandom <code>npm install</code>, koja čita <code>package.json</code>.</p><h2 id="3-angular-cli-i-novi-projekat">3. Angular CLI i novi projekat</h2><p>Angular CLI je alat za kreiranje projekata, generisanje komponenti i pokretanje aplikacija (komanda <code>ng</code>). Na ovom predmetu koristi se Angular 21, ista glavna verzija kao u početnom projektu. CLI se zato instalira uz navođenje verzije.</p><div class="code"><div class="code-head"><span class="file">Terminal</span><button class="copy" type="button" aria-label="Kopiraj kod">Kopiraj</button></div><pre><code class="hl"><span class="n">npm</span> <span class="n">install</span> <span class="n">-g</span> <span class="nv">@angular</span><span class="p">/</span><span class="n">cli</span><span class="nv">@21</span>
+<span class="n">ng</span> <span class="n">version</span></code></pre></div><p>Ako se izostavi oznaka <code>@21</code>, instalira se najnovija verzija (u decembru 2026. to je Angular 22). Ako je na računaru već instalirana druga verzija, navedena komanda je zamjenjuje.</p><p>Novi projekat kreira se u folderu s kratkom putanjom, npr. <code>C:\RS1\V09</code>.</p><div class="code"><div class="code-head"><span class="file">Terminal</span><button class="copy" type="button" aria-label="Kopiraj kod">Kopiraj</button></div><pre><code class="hl"><span class="n">ng</span> <span class="n">new</span> <span class="n">rs1-v09</span> <span class="p">-</span><span class="n">-no-standalone</span> <span class="p">-</span><span class="n">-routing</span> <span class="p">-</span><span class="n">-style</span><span class="p">=</span><span class="n">scss</span> <span class="p">-</span><span class="n">-skip-tests</span> <span class="p">-</span><span class="n">-strict</span> <span class="p">-</span><span class="n">-ssr</span><span class="p">=</span><span class="n">false</span> <span class="p">-</span><span class="n">-zoneless</span><span class="p">=</span><span class="n">false</span>
+<span class="nb">cd </span><span class="n">rs1-v09</span>
+<span class="n">npm</span> <span class="nb">start</span></code></pre></div><div class="table-wrap"><table><thead><tr><th>Opcija</th><th>Značenje</th></tr></thead><tbody><tr><td><code>--no-standalone</code></td><td>koristi se klasična Angular struktura s modulima (<code>AppModule</code>), kao u početnom projektu, a komponente se registruju u modulu</td></tr><tr><td><code>--routing</code></td><td>generišu se <code>app-routing-module.ts</code> i <code>&lt;router-outlet&gt;</code>, a rute se obrađuju na narednim vježbama</td></tr><tr><td><code>--style=scss</code></td><td>komponente koriste SCSS umjesto CSS-a (varijable, ugniježđeni selektori, mixini)</td></tr><tr><td><code>--skip-tests</code></td><td>izostavlja se generisanje <code>*.spec.ts</code> fajlova</td></tr><tr><td><code>--strict</code></td><td>primjenjuju se strože provjere TypeScripta, prema kojima svaka varijabla ima tip i početnu vrijednost, a svaka grana funkcije vraća vrijednost</td></tr><tr><td><code>--ssr=false</code></td><td>aplikacija se izvršava samo u web pregledniku, bez renderovanja na serveru (SSR)</td></tr><tr><td><code>--zoneless=false</code></td><td>projekat koristi <code>zone.js</code>, kao i početni projekat (tačka 9)</td></tr></tbody></table></div><p>Komanda <code>npm start</code> pokreće <code>ng serve</code>, a aplikacija je dostupna na adresi <code>http://localhost:4200</code>. Nakon što se izmjena sačuva, stranica se automatski osvježava (hot reload). Server se zaustavlja kombinacijom tipki <code>Ctrl+C</code>.</p><div class="note">U materijalima i tutorijalima pojavljuju se i standalone komponente (bez modula). Od Angulara 19 to je podrazumijevana opcija. Pri postavljanju pitanja AI alatima potrebno je navesti da projekat koristi module (<code>standalone: false</code>) jer je tako organizovan i početni projekat.</div><p>Za rad se koristi Visual Studio Code. Može se koristiti i WebStorm (besplatna licenca za studente uz FIT nalog).</p><h3 id="struktura-projekta">Struktura projekta</h3><div class="table-wrap"><table><thead><tr><th>Fajl ili folder</th><th>Sadržaj</th></tr></thead><tbody><tr><td><code>package.json</code></td><td>spisak paketa i skripte (<code>npm start</code>, <code>npm run build</code>)</td></tr><tr><td><code>angular.json</code></td><td>postavke builda i generisanja</td></tr><tr><td><code>src/index.html</code></td><td>jedina HTML stranica u koju se učitava aplikacija (<code>&lt;app-root&gt;</code>)</td></tr><tr><td><code>src/main.ts</code></td><td>pokreće <code>AppModule</code></td></tr><tr><td><code>src/app/app-module.ts</code></td><td>glavni modul sa spiskom komponenti (<code>declarations</code>) i modula koji se koriste (<code>imports</code>)</td></tr><tr><td><code>src/app/app.ts</code>, <code>app.html</code>, <code>app.scss</code></td><td>glavna komponenta <code>App</code> (selektor <code>app-root</code>)</td></tr><tr><td><code>src/app/app-routing-module.ts</code></td><td>rute</td></tr><tr><td><code>public/</code></td><td>slike i ostali statički fajlovi</td></tr></tbody></table></div><p>U Angularu 21 iz naziva fajlova komponenti izostavlja se dodatak <code>.component</code>, pa se koristi naziv <code>app.ts</code> umjesto naziva <code>app.component.ts</code>. Starije verzije i početni projekat koriste nazive <code>*.component.ts</code>. U početnom projektu ti se nazivi generišu zahvaljujući postavci <code>&quot;type&quot;: &quot;component&quot;</code> u fajlu <code>angular.json</code>.</p><div class="note">Generisani fajl <code>app.ts</code> sadrži <code>title = signal(&#x27;rs1-v09&#x27;)</code>. Vrijednost signala čita se pozivom, pa se u HTML-u koristi zapis <code>{{ title() }}</code>. U ovom primjeru <code>title</code> se definiše kao obično polje.</div><div class="code"><div class="code-head"><span class="file">src/app/app.ts</span><button class="copy" type="button" aria-label="Kopiraj kod">Kopiraj</button></div><pre><code class="hl"><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">Component</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'@angular/core'</span><span class="p">;</span>
+
+<span class="kd">@Component</span><span class="p">({</span>
+<span class="w">  </span><span class="nx">selector</span><span class="o">:</span><span class="w"> </span><span class="s1">'app-root'</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">templateUrl</span><span class="o">:</span><span class="w"> </span><span class="s1">'./app.html'</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">standalone</span><span class="o">:</span><span class="w"> </span><span class="kt">false</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">styleUrl</span><span class="o">:</span><span class="w"> </span><span class="s1">'./app.scss'</span>
+<span class="p">})</span>
+<span class="k">export</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nx">App</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">title</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Prva Angular aplikacija – RS1'</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div><p>Sadržaj fajla <code>app.html</code> potrebno je zamijeniti sljedećim kodom.</p><div class="code"><div class="code-head"><span class="file">src/app/app.html</span><button class="copy" type="button" aria-label="Kopiraj kod">Kopiraj</button></div><pre><code class="hl"><span class="p">&lt;</span><span class="nt">h1</span><span class="p">&gt;</span>{{ title }}<span class="p">&lt;/</span><span class="nt">h1</span><span class="p">&gt;</span>
+
+<span class="p">&lt;</span><span class="nt">app-osnove</span><span class="p">&gt;&lt;/</span><span class="nt">app-osnove</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">hr</span> <span class="p">/&gt;</span>
+<span class="p">&lt;</span><span class="nt">app-example-01</span><span class="p">&gt;&lt;/</span><span class="nt">app-example-01</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">hr</span> <span class="p">/&gt;</span>
+<span class="p">&lt;</span><span class="nt">app-proizvodi</span><span class="p">&gt;&lt;/</span><span class="nt">app-proizvodi</span><span class="p">&gt;</span></code></pre></div><h2 id="4-komponenta">4. Komponenta</h2><p>Komponente su osnovni gradivni elementi Angular aplikacije. Komponenta se sastoji od TypeScript klase (podaci i metode), HTML šablona (izgled) i SCSS-a (stil). Nova komponenta generiše se sljedećom komandom.</p><div class="code"><div class="code-head"><span class="file">Terminal</span><button class="copy" type="button" aria-label="Kopiraj kod">Kopiraj</button></div><pre><code class="hl"><span class="n">ng</span> <span class="n">generate</span> <span class="n">component</span> <span class="n">osnove</span></code></pre></div><p>Kraći oblik komande je <code>ng g c osnove</code>. CLI kreira folder <code>src/app/osnove</code> s fajlovima <code>osnove.ts</code>, <code>osnove.html</code> i <code>osnove.scss</code>, a komponentu dodaje u <code>declarations</code> u modulu <code>AppModule</code>.</p><div class="code"><div class="code-head"><span class="file">src/app/osnove/osnove.ts (dekorator)</span><button class="copy" type="button" aria-label="Kopiraj kod">Kopiraj</button></div><pre><code class="hl"><span class="kd">@Component</span><span class="p">({</span>
+<span class="w">  </span><span class="nx">selector</span><span class="o">:</span><span class="w"> </span><span class="s1">'app-osnove'</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">standalone</span><span class="o">:</span><span class="w"> </span><span class="kt">false</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">templateUrl</span><span class="o">:</span><span class="w"> </span><span class="s1">'./osnove.html'</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">styleUrl</span><span class="o">:</span><span class="w"> </span><span class="s1">'./osnove.scss'</span><span class="p">,</span>
+<span class="p">})</span>
+<span class="k">export</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nx">Osnove</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">}</span></code></pre></div><ul><li><code>@Component</code> je dekorator kojim se klasa označava kao komponenta.</li><li><code>selector</code> određuje naziv HTML elementa kojim se komponenta koristi, kao u zapisu <code>&lt;app-osnove&gt;&lt;/app-osnove&gt;</code>. Ista komponenta može se na stranici koristiti više puta, pri čemu svaka instanca ima vlastite podatke.</li><li><code>templateUrl</code> i <code>styleUrl</code> upućuju na HTML, odnosno SCSS fajl.</li></ul><h2 id="5-data-binding">5. Data binding</h2><p>Data binding povezuje polja i metode TypeScript klase s HTML šablonom. Vrijednost se u šablonu veže za polje klase, a Angular automatski ažurira prikaz. Za to povezivanje ne koristi se <code>document.getElementById</code>.</p><div class="table-wrap"><table><thead><tr><th>Zapis</th><th>Smjer</th><th>Primjer</th></tr></thead><tbody><tr><td><code>{{ izraz }}</code> (interpolacija)</td><td>iz komponente u prikaz</td><td><code>&lt;p&gt;Zdravo, {{ ime }}!&lt;/p&gt;</code></td></tr><tr><td><code>[svojstvo]=&quot;izraz&quot;</code> (property binding)</td><td>iz komponente u prikaz</td><td><code>&lt;button [disabled]=&quot;dugmeOnemoguceno&quot;&gt;</code></td></tr><tr><td><code>(dogadjaj)=&quot;metoda()&quot;</code> (event binding)</td><td>iz prikaza u komponentu</td><td><code>&lt;button (click)=&quot;klik()&quot;&gt;</code></td></tr><tr><td><code>[(ngModel)]=&quot;polje&quot;</code> (two-way binding)</td><td>u oba smjera</td><td><code>&lt;input [(ngModel)]=&quot;ime&quot; /&gt;</code></td></tr></tbody></table></div><p>Uglaste zagrade <code>[ ]</code> označavaju prijenos vrijednosti iz komponente u prikaz, a obične zagrade <code>( )</code> prijenos događaja iz prikaza u komponentu. Two-way binding objedinjuje oba zapisa u obliku <code>[( )]</code>.</p><p>Događaji se zapisuju bez prefiksa <code>on</code>. U Angularu se koriste zapisi <code>(click)</code>, <code>(input)</code> i <code>(change)</code>, dok se u čistom JavaScriptu koriste zapisi poput <code>onclick</code> i <code>oninput</code>.</p><p><code>ngModel</code> nalazi se u modulu <code>FormsModule</code>, koji je potrebno dodati u <code>imports</code> u modulu <code>AppModule</code>. Ako se taj modul ne doda, pri buildu se javlja greška prema kojoj <code>ngModel</code> nije poznato svojstvo elementa <code>input</code>.</p><div class="code"><div class="code-head"><span class="file">src/app/app-module.ts</span><button class="copy" type="button" aria-label="Kopiraj kod">Kopiraj</button></div><pre><code class="hl"><span class="k">import</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">NgModule</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">provideBrowserGlobalErrorListeners</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">provideZoneChangeDetection</span><span class="p">,</span>
+<span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'@angular/core'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">BrowserModule</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'@angular/platform-browser'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">FormsModule</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'@angular/forms'</span><span class="p">;</span>
+
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">AppRoutingModule</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./app-routing-module'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">App</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./app'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">Example01</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./example-01/example-01'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">Osnove</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./osnove/osnove'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">Proizvodi</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./proizvodi/proizvodi'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">ProizvodKartica</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./proizvod-kartica/proizvod-kartica'</span><span class="p">;</span>
+
+<span class="kd">@NgModule</span><span class="p">({</span>
+<span class="w">  </span><span class="nx">declarations</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="nx">App</span><span class="p">,</span><span class="w"> </span><span class="nx">Example01</span><span class="p">,</span><span class="w"> </span><span class="nx">Osnove</span><span class="p">,</span><span class="w"> </span><span class="nx">Proizvodi</span><span class="p">,</span><span class="w"> </span><span class="nx">ProizvodKartica</span><span class="p">],</span>
+<span class="w">  </span><span class="nx">imports</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="nx">BrowserModule</span><span class="p">,</span><span class="w"> </span><span class="nx">AppRoutingModule</span><span class="p">,</span><span class="w"> </span><span class="nx">FormsModule</span><span class="p">],</span>
+<span class="w">  </span><span class="nx">providers</span><span class="o">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="nx">provideBrowserGlobalErrorListeners</span><span class="p">(),</span>
+<span class="w">    </span><span class="nx">provideZoneChangeDetection</span><span class="p">({</span><span class="w"> </span><span class="nx">eventCoalescing</span><span class="o">:</span><span class="w"> </span><span class="kt">true</span><span class="w"> </span><span class="p">}),</span>
+<span class="w">  </span><span class="p">],</span>
+<span class="w">  </span><span class="nx">bootstrap</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="nx">App</span><span class="p">],</span>
+<span class="p">})</span>
+<span class="k">export</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nx">AppModule</span><span class="w"> </span><span class="p">{}</span></code></pre></div><p>Komponenta <code>osnove</code> prikazuje primjenu svih vrsta bindinga te upotrebu <code>@if</code>, <code>@for</code> i pipe-ova.</p><div class="code"><div class="code-head"><span class="file">src/app/osnove/osnove.ts</span><button class="copy" type="button" aria-label="Kopiraj kod">Kopiraj</button></div><pre><code class="hl"><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">Component</span><span class="p">,</span><span class="w"> </span><span class="nx">OnInit</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'@angular/core'</span><span class="p">;</span>
+
+<span class="kd">@Component</span><span class="p">({</span>
+<span class="w">  </span><span class="nx">selector</span><span class="o">:</span><span class="w"> </span><span class="s1">'app-osnove'</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">standalone</span><span class="o">:</span><span class="w"> </span><span class="kt">false</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">templateUrl</span><span class="o">:</span><span class="w"> </span><span class="s1">'./osnove.html'</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">styleUrl</span><span class="o">:</span><span class="w"> </span><span class="s1">'./osnove.scss'</span><span class="p">,</span>
+<span class="p">})</span>
+<span class="k">export</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nx">Osnove</span><span class="w"> </span><span class="k">implements</span><span class="w"> </span><span class="nx">OnInit</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">ime</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Student'</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">brojKlikova</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">dugmeOnemoguceno</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">predmeti</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[];</span>
+<span class="w">  </span><span class="nx">datumUcitavanja</span><span class="o">:</span><span class="w"> </span><span class="kt">Date</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">cijena</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">49.9</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kr">constructor</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s1">'konstruktor: komponenta je kreirana'</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nx">ngOnInit</span><span class="p">()</span><span class="o">:</span><span class="w"> </span><span class="ow">void</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s1">'ngOnInit: ovdje se učitavaju podaci'</span><span class="p">);</span>
+<span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="nx">predmeti</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s1">'Razvoj softvera I'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Baze podataka II'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Web razvoj i dizajn'</span><span class="p">];</span>
+<span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="nx">datumUcitavanja</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nb">Date</span><span class="p">();</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nx">klik</span><span class="p">()</span><span class="o">:</span><span class="w"> </span><span class="ow">void</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="nx">brojKlikova</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">this</span><span class="p">.</span><span class="nx">brojKlikova</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mf">3</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">this</span><span class="p">.</span><span class="nx">dugmeOnemoguceno</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div><div class="code"><div class="code-head"><span class="file">src/app/osnove/osnove.html</span><button class="copy" type="button" aria-label="Kopiraj kod">Kopiraj</button></div><pre><code class="hl"><span class="p">&lt;</span><span class="nt">h2</span><span class="p">&gt;</span>Osnove: binding, <span class="ni">&amp;#64;</span>if, <span class="ni">&amp;#64;</span>for i pipe<span class="p">&lt;/</span><span class="nt">h2</span><span class="p">&gt;</span>
+
+<span class="cm">&lt;!-- 1. interpolacija: vrijednost iz TS-a u HTML --&gt;</span>
+<span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>Zdravo, {{ ime }}!<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+
+<span class="cm">&lt;!-- 2. two-way binding: [(ngModel)] traži FormsModule u AppModule --&gt;</span>
+<span class="p">&lt;</span><span class="nt">label</span><span class="p">&gt;</span>Ime: <span class="p">&lt;</span><span class="nt">input</span> <span class="err">[(</span><span class="na">ngModel</span><span class="err">)]="</span><span class="na">ime</span><span class="err">"</span> <span class="p">/&gt;&lt;/</span><span class="nt">label</span><span class="p">&gt;</span>
+
+<span class="cm">&lt;!-- 3. event binding (click) i property binding [disabled] --&gt;</span>
+<span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">button</span> <span class="err">(</span><span class="na">click</span><span class="err">)="</span><span class="na">klik</span><span class="err">()"</span> <span class="err">[</span><span class="na">disabled</span><span class="err">]="</span><span class="na">dugmeOnemoguceno</span><span class="err">"</span><span class="p">&gt;</span>Klikni ({{ brojKlikova }})<span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+
+<span class="cm">&lt;!-- 4. @if: dio HTML-a se prikazuje samo kad je uslov ispunjen --&gt;</span>
+@if (dugmeOnemoguceno) {
+  <span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>Dugme je onemogućeno nakon tri klika.<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+} @else {
+  <span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>Preostalo klikova: {{ 3 - brojKlikova }}<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+}
+
+<span class="cm">&lt;!-- 5. @for: ponavljanje za svaki element niza; track je obavezan --&gt;</span>
+<span class="p">&lt;</span><span class="nt">ul</span><span class="p">&gt;</span>
+  @for (predmet of predmeti; track predmet) {
+    <span class="p">&lt;</span><span class="nt">li</span><span class="p">&gt;</span>{{ predmet | uppercase }}<span class="p">&lt;/</span><span class="nt">li</span><span class="p">&gt;</span>
+  } @empty {
+    <span class="p">&lt;</span><span class="nt">li</span><span class="p">&gt;</span>Nema predmeta.<span class="p">&lt;/</span><span class="nt">li</span><span class="p">&gt;</span>
+  }
+<span class="p">&lt;/</span><span class="nt">ul</span><span class="p">&gt;</span>
+
+<span class="cm">&lt;!-- 6. pipe: format prikaza --&gt;</span>
+<span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>Učitano: {{ datumUcitavanja | date: 'dd.MM.yyyy. HH:mm' }}<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>Cijena: {{ cijena | currency: 'BAM' }}<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span></code></pre></div><p>U metodama klase poljima se uvijek pristupa pomoću ključne riječi <code>this</code> (<code>this.brojKlikova++</code>). Ako se <code>this</code> izostavi, TypeScript prijavljuje grešku.</p><h2 id="6-kontrola-toka-if-i-for">6. Kontrola toka: @if i @for</h2><ul><li><code>@if (uslov) { … } @else { … }</code> prikazuje dio HTML-a samo kada je uslov ispunjen. Dostupni su i <code>@else if</code> i <code>@switch</code>.</li><li><code>@for (element of niz; track izraz) { … }</code> ponavlja dio HTML-a za svaki element niza. Obavezni izraz <code>track</code> određuje kako Angular prepoznaje pojedinačne elemente. Za podatke iz baze podataka obično se koristi <code>id</code> (<code>track p.id</code>). Blok <code>@empty</code> prikazuje se kada je niz prazan.</li></ul><p>U starijem kodu i tutorijalima isti se rezultat postiže atributima <code>*ngIf</code> i <code>*ngFor</code>. Taj je zapis još funkcionalan, ali je od Angulara 20 označen kao zastario (deprecated). U novom kodu koriste se <code>@if</code> i <code>@for</code>. Za klase i stilove i dalje se koriste atributi <code>[ngClass]</code> i <code>[ngStyle]</code>.</p><h2 id="7-pipe-ovi">7. Pipe-ovi</h2><p>Pipe mijenja način prikaza vrijednosti bez izmjene same vrijednosti. Zapisuje se iza znaka <code>|</code>, kao u sljedećim primjerima.</p><div class="table-wrap"><table><thead><tr><th>Primjer</th><th>Prikaz</th></tr></thead><tbody><tr><td><code>{{ predmet | uppercase }}</code></td><td><code>RAZVOJ SOFTVERA I</code></td></tr><tr><td><code>{{ datumUcitavanja | date: &#x27;dd.MM.yyyy. HH:mm&#x27; }}</code></td><td><code>09.12.2026. 10:15</code></td></tr><tr><td><code>{{ cijena | currency: &#x27;BAM&#x27; }}</code></td><td><code>BAM49.90</code></td></tr></tbody></table></div><p>Prikaz valute i brojeva zavisi od lokalizacije aplikacije. Bez dodatnog podešavanja koristi se engleski format (<code>BAM49.90</code>). U početnom projektu podešen je bosanski format (<code>core/locale</code>), pa se ista vrijednost prikazuje kao <code>49,90 KM</code>.</p><h2 id="8-zivotni-ciklus-komponente">8. Životni ciklus komponente</h2><p>Komponenta se kreira pri prikazivanju na stranici i prestaje postojati pri uklanjanju. U odgovarajućim fazama životnog ciklusa Angular poziva posebne metode (lifecycle hooks). Njihovi nazivi počinju prefiksom <code>ng</code>.</p><div class="table-wrap"><table><thead><tr><th>Metoda</th><th>Kada se poziva</th><th>Upotreba</th></tr></thead><tbody><tr><td>konstruktor</td><td>pri kreiranju objekta klase</td><td>služi isključivo za preuzimanje servisa (dependency injection) i nije lifecycle hook</td></tr><tr><td><code>ngOnInit</code></td><td>jednom, nakon kreiranja komponente i postavljanja ulaznih podataka</td><td>učitavanje podataka, npr. liste proizvoda s API-ja</td></tr><tr><td><code>ngOnChanges</code></td><td>kada roditeljska komponenta promijeni vrijednost ulaznog podatka (<code>@Input</code>)</td><td>reakcija na nove ulazne podatke</td></tr><tr><td><code>ngOnDestroy</code></td><td>prije uklanjanja komponente</td><td>zaustavljanje tajmera i otkazivanje pretplata</td></tr></tbody></table></div><p>Na narednim vježbama podaci za tabele i padajuće liste učitavaju se u metodi <code>ngOnInit</code>. U primjeru <code>osnove</code> u konzoli web preglednika (F12) može se provjeriti da se konstruktor izvršava prije metode <code>ngOnInit</code>.</p><h2 id="9-primjer-tajmer-iz-javascripta-u-angularu">9. Primjer: tajmer iz JavaScripta u Angularu</h2><p>Stranica sadrži slider za podešavanje intervala (100–2000 ms), polje s brojačem i dugmad Start i Stop. Klikom na dugme Start pokreće se brojač, koji se nakon svakog intervala povećava za jedan. Promjenom položaja slidera odmah se mijenja brzina brojača.</p><p>Verzija u čistom JavaScriptu nalazi se u fajlovima <code>index.html</code> i <code>tajmer.js</code> u arhivi s materijalima.</p><div class="code"><div class="code-head"><span class="file">tajmer-js/index.html (dio)</span><button class="copy" type="button" aria-label="Kopiraj kod">Kopiraj</button></div><pre><code class="hl"><span class="p">&lt;</span><span class="nt">body</span> <span class="na">onload</span><span class="o">=</span><span class="s">"loadData()"</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">label</span><span class="p">&gt;</span>Interval (ms):<span class="p">&lt;/</span><span class="nt">label</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">input</span> <span class="na">type</span><span class="o">=</span><span class="s">"range"</span> <span class="na">id</span><span class="o">=</span><span class="s">"slider"</span> <span class="na">min</span><span class="o">=</span><span class="s">"100"</span> <span class="na">max</span><span class="o">=</span><span class="s">"2000"</span> <span class="na">step</span><span class="o">=</span><span class="s">"100"</span> <span class="na">value</span><span class="o">=</span><span class="s">"1000"</span> <span class="na">oninput</span><span class="o">=</span><span class="s">"sliderPromijenjen()"</span> <span class="p">/&gt;</span>
+  <span class="p">&lt;</span><span class="nt">span</span> <span class="na">id</span><span class="o">=</span><span class="s">"sliderValue"</span><span class="p">&gt;</span>1000<span class="p">&lt;/</span><span class="nt">span</span><span class="p">&gt;</span> ms
+
+  <span class="p">&lt;</span><span class="nt">label</span><span class="p">&gt;</span>Brojač:<span class="p">&lt;/</span><span class="nt">label</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">input</span> <span class="na">type</span><span class="o">=</span><span class="s">"text"</span> <span class="na">id</span><span class="o">=</span><span class="s">"counterDisplay"</span> <span class="na">value</span><span class="o">=</span><span class="s">"0"</span> <span class="na">readonly</span> <span class="p">/&gt;</span>
+
+  <span class="p">&lt;</span><span class="nt">button</span> <span class="na">onclick</span><span class="o">=</span><span class="s">"startTimer()"</span><span class="p">&gt;</span>Start<span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">button</span> <span class="na">onclick</span><span class="o">=</span><span class="s">"stopTimer()"</span><span class="p">&gt;</span>Stop<span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+
+  <span class="p">&lt;</span><span class="nt">script</span> <span class="na">src</span><span class="o">=</span><span class="s">"tajmer.js"</span><span class="p">&gt;&lt;/</span><span class="nt">script</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">body</span><span class="p">&gt;</span></code></pre></div><div class="code"><div class="code-head"><span class="file">tajmer-js/tajmer.js</span><button class="copy" type="button" aria-label="Kopiraj kod">Kopiraj</button></div><pre><code class="hl"><span class="kd">let</span><span class="w"> </span><span class="nx">counter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0</span><span class="p">;</span>
+<span class="kd">let</span><span class="w"> </span><span class="nx">running</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="kd">let</span><span class="w"> </span><span class="nx">counterDisplay</span><span class="p">;</span>
+<span class="kd">let</span><span class="w"> </span><span class="nx">slider</span><span class="p">;</span>
+<span class="kd">let</span><span class="w"> </span><span class="nx">sliderValue</span><span class="p">;</span>
+
+<span class="c1">// poziva se na onload: elemente tražimo po id-u</span>
+<span class="kd">function</span><span class="w"> </span><span class="nx">loadData</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">counterDisplay</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">getElementById</span><span class="p">(</span><span class="s2">"counterDisplay"</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">slider</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">getElementById</span><span class="p">(</span><span class="s2">"slider"</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">sliderValue</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">getElementById</span><span class="p">(</span><span class="s2">"sliderValue"</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">sliderPromijenjen</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">sliderValue</span><span class="p">.</span><span class="nx">textContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">slider</span><span class="p">.</span><span class="nx">value</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">tick</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">running</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+
+<span class="w">  </span><span class="nx">counter</span><span class="o">++</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">counterDisplay</span><span class="p">.</span><span class="nx">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">counter</span><span class="p">;</span><span class="w"> </span><span class="c1">// prikaz se ažurira ručno</span>
+
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">interval</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">parseInt</span><span class="p">(</span><span class="nx">slider</span><span class="p">.</span><span class="nx">value</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">setTimeout</span><span class="p">(</span><span class="nx">tick</span><span class="p">,</span><span class="w"> </span><span class="nx">interval</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">startTimer</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">running</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">running</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">tick</span><span class="p">();</span>
+<span class="p">}</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">stopTimer</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">running</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div><p>U Angularu se isti primjer izvodi komponentom <code>example-01</code> (<code>ng g c example-01</code>). Iz HTML-a se preuzima samo sadržaj unutar elementa <code>&lt;body&gt;</code>, uz izostavljanje elementa <code>&lt;script&gt;</code>. Identifikatori elemenata nisu potrebni.</p><div class="code"><div class="code-head"><span class="file">src/app/example-01/example-01.html</span><button class="copy" type="button" aria-label="Kopiraj kod">Kopiraj</button></div><pre><code class="hl"><span class="p">&lt;</span><span class="nt">h2</span><span class="p">&gt;</span>Tajmer s promjenljivim intervalom<span class="p">&lt;/</span><span class="nt">h2</span><span class="p">&gt;</span>
+
+<span class="p">&lt;</span><span class="nt">label</span><span class="p">&gt;</span>Interval (ms):<span class="p">&lt;/</span><span class="nt">label</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">input</span> <span class="na">type</span><span class="o">=</span><span class="s">"range"</span> <span class="na">min</span><span class="o">=</span><span class="s">"100"</span> <span class="na">max</span><span class="o">=</span><span class="s">"2000"</span> <span class="na">step</span><span class="o">=</span><span class="s">"100"</span> <span class="err">[(</span><span class="na">ngModel</span><span class="err">)]="</span><span class="na">interval</span><span class="err">"</span> <span class="p">/&gt;</span>
+<span class="p">&lt;</span><span class="nt">span</span><span class="p">&gt;</span>{{ interval }}<span class="p">&lt;/</span><span class="nt">span</span><span class="p">&gt;</span> ms
+
+<span class="p">&lt;</span><span class="nt">br</span> <span class="p">/&gt;&lt;</span><span class="nt">br</span> <span class="p">/&gt;</span>
+
+<span class="p">&lt;</span><span class="nt">label</span><span class="p">&gt;</span>Brojač:<span class="p">&lt;/</span><span class="nt">label</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">input</span> <span class="na">type</span><span class="o">=</span><span class="s">"text"</span> <span class="err">[</span><span class="na">value</span><span class="err">]="</span><span class="na">counter</span><span class="err">"</span> <span class="na">readonly</span> <span class="p">/&gt;</span>
+
+<span class="p">&lt;</span><span class="nt">br</span> <span class="p">/&gt;&lt;</span><span class="nt">br</span> <span class="p">/&gt;</span>
+
+<span class="p">&lt;</span><span class="nt">button</span> <span class="err">(</span><span class="na">click</span><span class="err">)="</span><span class="na">startTimer</span><span class="err">()"</span><span class="p">&gt;</span>Start<span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">button</span> <span class="err">(</span><span class="na">click</span><span class="err">)="</span><span class="na">stopTimer</span><span class="err">()"</span><span class="p">&gt;</span>Stop<span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span></code></pre></div><div class="code"><div class="code-head"><span class="file">src/app/example-01/example-01.ts</span><button class="copy" type="button" aria-label="Kopiraj kod">Kopiraj</button></div><pre><code class="hl"><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">Component</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'@angular/core'</span><span class="p">;</span>
+
+<span class="kd">@Component</span><span class="p">({</span>
+<span class="w">  </span><span class="nx">selector</span><span class="o">:</span><span class="w"> </span><span class="s1">'app-example-01'</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">standalone</span><span class="o">:</span><span class="w"> </span><span class="kt">false</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">templateUrl</span><span class="o">:</span><span class="w"> </span><span class="s1">'./example-01.html'</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">styleUrl</span><span class="o">:</span><span class="w"> </span><span class="s1">'./example-01.scss'</span><span class="p">,</span>
+<span class="p">})</span>
+<span class="k">export</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nx">Example01</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">interval</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1000</span><span class="p">;</span><span class="w"> </span><span class="c1">// ms, vezano za slider preko [(ngModel)]</span>
+<span class="w">  </span><span class="nx">counter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">running</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+
+<span class="w">  </span><span class="nx">tick</span><span class="p">()</span><span class="o">:</span><span class="w"> </span><span class="ow">void</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="k">this</span><span class="p">.</span><span class="nx">running</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+
+<span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="nx">counter</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="nx">setTimeout</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="nx">tick</span><span class="p">(),</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="nx">interval</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nx">startTimer</span><span class="p">()</span><span class="o">:</span><span class="w"> </span><span class="ow">void</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">this</span><span class="p">.</span><span class="nx">running</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+<span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="nx">running</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="nx">tick</span><span class="p">();</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nx">stopTimer</span><span class="p">()</span><span class="o">:</span><span class="w"> </span><span class="ow">void</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="nx">running</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div><div class="table-wrap"><table><thead><tr><th>JavaScript</th><th>Angular</th></tr></thead><tbody><tr><td>globalne varijable i funkcije</td><td>polja i metode klase kojima se pristupa pomoću <code>this</code></td></tr><tr><td><code>loadData()</code> pronalazi elemente prema identifikatoru</td><td>elementi se povezuju bindingom pa ih nije potrebno tražiti</td></tr><tr><td><code>oninput</code> i <code>sliderValue.textContent = …</code></td><td><code>[(ngModel)]=&quot;interval&quot;</code> i <code>{{ interval }}</code></td></tr><tr><td><code>counterDisplay.value = counter</code></td><td><code>[value]=&quot;counter&quot;</code> automatski ažurira prikaz</td></tr><tr><td><code>onclick=&quot;startTimer()&quot;</code></td><td><code>(click)=&quot;startTimer()&quot;</code></td></tr><tr><td><code>setTimeout(tick, interval)</code></td><td><code>setTimeout(() =&gt; this.tick(), this.interval)</code> koristi arrow funkciju, koja zadržava <code>this</code></td></tr></tbody></table></div><h3 id="ako-se-brojac-ne-mijenja">Ako se brojač ne mijenja</h3><p>Ako se vrijednost brojača nakon klika na dugme Start ne povećava i promijeni se tek nakon klika na dugme Stop, projekat je kreiran bez biblioteke <code>zone.js</code> (zoneless). To je od Angulara 21 podrazumijevana opcija za nove projekte ako se izostavi <code>--zoneless=false</code>.</p><p>Nakon promjene podataka Angular ponovo iscrtava prikaz (change detection). Biblioteka <code>zone.js</code> prati sve asinhrone događaje u web pregledniku, uključujući izvršavanje funkcije <code>setTimeout</code>, pa Angular automatski utvrđuje kada treba osvježiti prikaz. Bez biblioteke <code>zone.js</code> Angular osvježava prikaz nakon događaja iz šablona (npr. <code>(click)</code>). Izvršavanje funkcije <code>setTimeout</code> tada ne pokreće osvježavanje prikaza, pa se vrijednost brojača ažurira tek nakon klika na dugme Stop.</p><p>Projekat je zoneless ako <code>app-module.ts</code> ne sadrži <code>provideZoneChangeDetection</code>. Postoje dva rješenja.</p><p><strong>Rješenje 1 (koristi se na ovom predmetu)</strong> podrazumijeva ponovno uključivanje biblioteke <code>zone.js</code>, kao u početnom projektu.</p><div class="code"><div class="code-head"><span class="file">Terminal</span><button class="copy" type="button" aria-label="Kopiraj kod">Kopiraj</button></div><pre><code class="hl"><span class="n">npm</span> <span class="n">install</span> <span class="n">zone</span><span class="p">.</span><span class="n">js</span></code></pre></div><p>U fajlu <code>angular.json</code> potrebno je dopuniti odjeljak <code>projects → &lt;naziv projekta&gt; → architect → build → options</code> sljedećim zapisom.</p><div class="code"><div class="code-head"><span class="file">angular.json (dio)</span><button class="copy" type="button" aria-label="Kopiraj kod">Kopiraj</button></div><pre><code class="hl"><span class="nt">"polyfills"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"zone.js"</span><span class="p">],</span></code></pre></div><p>U fajlu <code>app-module.ts</code> potrebno je dodati <code>provideZoneChangeDetection</code> u naredbu za uvoz iz <code>@angular/core</code> i u <code>providers</code>.</p><div class="code"><div class="code-head"><span class="file">src/app/app-module.ts (dio)</span><button class="copy" type="button" aria-label="Kopiraj kod">Kopiraj</button></div><pre><code class="hl"><span class="nx">providers</span><span class="o">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">  </span><span class="nx">provideBrowserGlobalErrorListeners</span><span class="p">(),</span>
+<span class="w">  </span><span class="nx">provideZoneChangeDetection</span><span class="p">({</span><span class="w"> </span><span class="nx">eventCoalescing</span><span class="o">:</span><span class="w"> </span><span class="kt">true</span><span class="w"> </span><span class="p">}),</span>
+<span class="p">],</span></code></pre></div><p>Nakon izmjene fajla <code>angular.json</code> potrebno je zaustaviti <code>npm start</code> (<code>Ctrl+C</code>) i ponovo ga pokrenuti.</p><p><strong>Rješenje 2 (za znatiželjne)</strong> podrazumijeva upotrebu signala za brojač u zoneless projektu. Signal automatski obavještava Angular o promjeni vrijednosti.</p><div class="code"><div class="code-head"><span class="file">src/app/example-01/example-01.ts (signal)</span><button class="copy" type="button" aria-label="Kopiraj kod">Kopiraj</button></div><pre><code class="hl"><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">Component</span><span class="p">,</span><span class="w"> </span><span class="nx">signal</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'@angular/core'</span><span class="p">;</span>
+
+<span class="k">export</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nx">Example01</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">interval</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1000</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">counter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">signal</span><span class="p">(</span><span class="mf">0</span><span class="p">);</span><span class="w"> </span><span class="c1">// signal javlja Angularu da se vrijednost promijenila</span>
+<span class="w">  </span><span class="nx">running</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+
+<span class="w">  </span><span class="nx">tick</span><span class="p">()</span><span class="o">:</span><span class="w"> </span><span class="ow">void</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="k">this</span><span class="p">.</span><span class="nx">running</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+
+<span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="nx">counter</span><span class="p">.</span><span class="nx">update</span><span class="p">((</span><span class="nx">c</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">c</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">1</span><span class="p">);</span>
+<span class="w">    </span><span class="nx">setTimeout</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="nx">tick</span><span class="p">(),</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="nx">interval</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="c1">// startTimer i stopTimer su isti</span>
+<span class="p">}</span></code></pre></div><p>U HTML-u se vrijednost signala čita pozivom, kao u zapisu <code>[value]=&quot;counter()&quot;</code>.</p><h3 id="debugiranje">Debugiranje</h3><p>U kod se može privremeno dodati naredba <code>debugger;</code>. Kada su u web pregledniku otvoreni alati za programere (F12), izvršavanje se zaustavlja na liniji s tom naredbom, a vrijednosti polja (<code>this.counter</code>, <code>this.interval</code>) mogu se pregledati. Fajlovi komponente dostupni su i u kartici Sources. Naredba <code>debugger;</code> uklanja se prije commita.</p><h2 id="10-frontend-pocetnog-projekta">10. Frontend početnog projekta</h2><p>Frontend početnog projekta (<code>starter/Market.Frontend</code>), kao i projekat s ovih vježbi, koristi Angular 21, module (<code>standalone: false</code>), <code>zone.js</code> i SCSS.</p><div class="table-wrap"><table><thead><tr><th>Folder</th><th>Sadržaj</th></tr></thead><tbody><tr><td><code>src/app/modules/</code></td><td>moduli <code>public</code>, <code>auth</code>, <code>client</code>, <code>admin</code>, <code>account</code> i <code>shared</code> organizovani prema dijelovima aplikacije, pri čemu svaki ima vlastite komponente i rute</td></tr><tr><td><code>src/app/api-services/</code></td><td>servisi koji pozivaju Web API (<code>HttpClient</code>)</td></tr><tr><td><code>src/app/core/</code></td><td>guardovi, interceptori, zajednički servisi, forme i lokalizacija</td></tr><tr><td><code>src/environments/</code></td><td>adresa API-ja za svako okruženje (<code>apiUrl</code>)</td></tr></tbody></table></div><p>Moduli <code>admin</code>, <code>auth</code>, <code>client</code> i <code>public</code> učitavaju se tek kada korisnik pristupi odgovarajućoj ruti (lazy loading, <code>loadChildren</code> u fajlu <code>app-routing-module.ts</code>). Rute, servisi i <code>HttpClient</code> obrađuju se na narednim vježbama.</p><p>Za pokretanje frontenda potrebno je da API početnog projekta bude pokrenut.</p><div class="code"><div class="code-head"><span class="file">Terminal</span><button class="copy" type="button" aria-label="Kopiraj kod">Kopiraj</button></div><pre><code class="hl"><span class="nb">cd </span><span class="n">starter</span><span class="p">/</span><span class="n">Market</span><span class="p">.</span><span class="n">Frontend</span>
+<span class="n">npm</span> <span class="n">install</span>
+<span class="n">npm</span> <span class="nb">start</span></code></pre></div><h2 id="11-samostalna-vjezba-kartica-proizvoda">11. Samostalna vježba: kartica proizvoda</h2><p>U projektu s vježbi potrebno je napraviti komponentu <code>proizvodi</code> koja prikazuje listu proizvoda u obliku kartica.</p><p><strong>Osnovni zadatak</strong></p><ol><li>U fajlu <code>proizvodi.ts</code> definisati interfejs <code>Proizvod</code> (<code>id</code>, <code>naziv</code>, <code>opis</code>, <code>cijena</code>) i niz od najmanje tri proizvoda.</li><li>U fajlu <code>proizvodi.html</code> pomoću <code>@for</code> (s <code>track p.id</code>) prikazati karticu za svaki proizvod. Na kartici prikazati naziv, opis i cijenu formatiranu pomoću pipe-a <code>currency</code>.</li><li>Na svakoj kartici dodati dugme „Dodaj u korpu”. Klikom na dugme dodaje se <code>id</code> proizvoda u niz <code>korpa</code>, a iznad liste prikazuje se broj proizvoda u korpi.</li><li>Kartice oblikovati u SCSS-u tako da imaju okvir i razmak te da budu raspoređene u redu.</li></ol><p><strong>Dodatni zadatak</strong></p><p>Karticu je potrebno izdvojiti u posebnu komponentu <code>proizvod-kartica</code>, koja se u listi koristi jednom za svaki proizvod.</p><ul><li>Proizvod se iz roditeljske komponente prosljeđuje kroz ulazni podatak <code>@Input() proizvod</code>, a u roditeljskoj komponenti koristi se zapis <code>[proizvod]=&quot;p&quot;</code>.</li><li>Klik na dugme prosljeđuje se roditeljskoj komponenti kroz izlazni događaj <code>@Output() dodano = new EventEmitter&lt;number&gt;()</code>, a u roditeljskoj komponenti obrađuje se zapisom <code>(dodano)=&quot;dodajUKorpu($event)&quot;</code>.</li></ul><p>Tako se za svaki proizvod koristi ista komponenta, pri čemu se mijenjaju samo podaci. Na isti su način izrađene zajedničke komponente u početnom projektu.</p><p>Rješenje se objavljuje nakon časa.</p>
+</main>
+</div>
+<script>
+(function () {
+  var root = document.documentElement;
+  try { var t = localStorage.getItem("rs1-theme"); if (t) root.setAttribute("data-theme", t); } catch (e) {}
+  document.getElementById("theme").addEventListener("click", function () {
+    var dark = root.getAttribute("data-theme") === "dark" ||
+      (!root.getAttribute("data-theme") && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    var next = dark ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("rs1-theme", next); } catch (e) {}
+  });
+  document.getElementById("menu").addEventListener("click", function () {
+    document.getElementById("toc").classList.toggle("open");
+  });
+  document.querySelectorAll("button.copy").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var text = b.closest(".code").querySelector("pre").innerText;
+      function done() { b.textContent = "Kopirano"; setTimeout(function () { b.textContent = "Kopiraj"; }, 1500); }
+      function fallback() {
+        var ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); done(); } catch (e) {} document.body.removeChild(ta);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+      else fallback();
+    });
+  });
+  var links = Array.prototype.slice.call(document.querySelectorAll("nav.toc a"));
+  var heads = links.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); });
+  function onScroll() {
+    var y = window.scrollY + 40, cur = 0;
+    heads.forEach(function (h, i) { if (h && h.offsetTop <= y) cur = i; });
+    links.forEach(function (a, i) { a.classList.toggle("active", i === cur); });
+  }
+  window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+})();
+</script>
+</body>
+</html>

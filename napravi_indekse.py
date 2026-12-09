@@ -123,6 +123,20 @@ def v07(p):
         k(z + "#kontrolna-lista", "Kontrolna lista", "Šta mora biti urađeno prije predaje.")]))
 
 
+def v09(p):
+    z = p + "v09-uvod-u-angular.html"
+    return ('  <p class="siva">Uvod u Angular: Node.js i npm, Angular CLI 21, komponenta, data binding, @if i @for, pipe-ovi i prebacivanje tajmera iz JavaScripta u Angular. '
+            'Povezivanje s Web API-jem obrađuje se na narednim vježbama.</p>\n'
+      + grupa("1. Materijal", [
+        k(z, "Uvod u Angular", "Instalacija i novi projekat, komponenta i binding, tajmer iz JavaScripta u Angularu, frontend početnog projekta.", "istaknuto"),
+        k(z + "#3-angular-cli-i-novi-projekat", "Novi projekat", "Komanda ng new s opcijama koje se koriste na predmetu (Angular CLI 21, zone.js)."),
+        k(z + "#ako-se-brojac-ne-mijenja", "Ako se brojač ne mijenja", "Projekat bez zone.js (zoneless): brojač se ne osvježava nakon setTimeout. Dva rješenja.")])
+      + grupa("2. Kod", [
+        k(p + "V09-tajmer-JavaScript.zip", "Tajmer u čistom JavaScriptu (ZIP)", "Polazna verzija primjera: index.html i tajmer.js.")])
+      + grupa("3. Samostalna vježba", [
+        k(z + "#11-samostalna-vjezba-kartica-proizvoda", "Kartica proizvoda", "Lista proizvoda kao kartice: @for, pipe currency i korpa; dodatno komponenta kartice s @Input i @Output.", "istaknuto")]))
+
+
 def v06(p):
     m = p + "v06-market-backend-starter.html"
     return ('  <p class="siva">Novi početni kod: backend početnog projekta za projektni zadatak (Market), pripremljen na .NET 8 i LocalDB. Na narednom času isti projekat se koristi za narudžbu sa stavkama.</p>\n'
@@ -387,6 +401,7 @@ print("vjezbe-05/samostalne-vjezbe.html")
 
 uvod = '  <p class="siva">Stranice rade u web pregledniku, bez instalacije. Prezentacije se listaju strelicama ← →; opcija „Čitanje“ prikazuje sve slajdove na jednoj stranici.</p>\n'
 tijelo = ('  <h1>Razvoj softvera I: materijali s vježbi</h1>\n' + uvod
+          + '  <h2>Vježbe 9 (09.12.2026.): uvod u Angular</h2>\n' + v09("vjezbe-09/")
           + '  <h2>Probni parcijalni 2 (26.11.2026.): nabavka robe</h2>\n' + probni2("probni-parcijalni-2/")
           + '  <h2>Probni parcijalni: povrat robe (CRUD + stavke)</h2>\n' + probni("probni-parcijalni/")
           + '  <h2>Vježbe 7 (23.11.2026.): paket proizvoda (master–child)</h2>\n' + v07("vjezbe-07/")
