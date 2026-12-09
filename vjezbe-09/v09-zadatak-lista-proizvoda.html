@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="bs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vježbe 9: zadatak – lista proizvoda s API-ja</title>
+<style>
+:root {
+  --bg: #ffffff; --fg: #1f2328; --muted: #59636e; --line: #d1d9e0; --soft: #f6f8fa;
+  --accent: #1f6feb; --code-bg: #f6f8fa; --note-bg: #eef6ff; --note-line: #9cc4ff;
+  --th-bg: #eef2f6; --card: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1117; --fg: #e6edf3; --muted: #9198a1; --line: #30363d; --soft: #161b22;
+    --accent: #4493f8; --code-bg: #161b22; --note-bg: #0f2742; --note-line: #2f6fbd;
+    --th-bg: #1c2330; --card: #ffffff;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1117; --fg: #e6edf3; --muted: #9198a1; --line: #30363d; --soft: #161b22;
+  --accent: #4493f8; --code-bg: #161b22; --note-bg: #0f2742; --note-line: #2f6fbd;
+  --th-bg: #1c2330; --card: #ffffff;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 16px; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.6 "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif; }
+.layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); max-width: 1200px; margin: 0 auto; }
+nav.toc { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto;
+  padding: 28px 18px 28px 20px; border-right: 1px solid var(--line); font-size: 14px; }
+nav.toc .toc-title { font-weight: 600; margin: 0 0 10px; }
+nav.toc ul { list-style: none; padding: 0; margin: 0; }
+nav.toc li { margin: 2px 0; }
+nav.toc li.h3 { padding-left: 14px; font-size: 13px; }
+nav.toc a { color: var(--muted); text-decoration: none; display: block; padding: 2px 6px; border-radius: 6px; }
+nav.toc a:hover { color: var(--fg); background: var(--soft); }
+nav.toc a.active { color: var(--accent); background: var(--soft); }
+main { padding: 28px 40px 80px; min-width: 0; }
+header.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+h1 { font-size: 30px; line-height: 1.25; margin: 0 0 6px; }
+.subtitle { color: var(--muted); margin: 0 0 24px; }
+h2 { font-size: 23px; margin: 44px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+h3 { font-size: 18.5px; margin: 32px 0 8px; }
+h4 { font-size: 16.5px; margin: 24px 0 6px; }
+p, ul, ol { margin: 8px 0 12px; }
+li { margin: 4px 0; }
+a { color: var(--accent); }
+code { font-family: "Cascadia Code", Consolas, "SFMono-Regular", Menlo, monospace; font-size: 0.88em;
+  background: var(--soft); border: 1px solid var(--line); border-radius: 5px; padding: 0.05em 0.35em; }
+:not(pre) > code { overflow-wrap: anywhere; }
+.code { margin: 12px 0 16px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--code-bg); }
+.code-head { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 6px 10px 6px 14px; border-bottom: 1px solid var(--line); background: var(--soft); font-size: 13px; }
+.code-head .file { font-family: "Cascadia Code", Consolas, monospace; font-weight: 600; }
+.code-head .muted { color: var(--muted); font-weight: 500; font-family: inherit; }
+button.copy { font: inherit; font-size: 12.5px; color: var(--fg); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 6px; padding: 3px 10px; cursor: pointer; }
+button.copy:hover { border-color: var(--accent); }
+.code pre { margin: 0; padding: 12px 14px; overflow-x: auto; }
+.code .hl, .code .hl span { background: transparent !important; }
+.code pre code { background: none; border: 0; padding: 0; font-size: 13.5px; line-height: 1.5; }
+.note { margin: 14px 0; padding: 10px 14px; background: var(--note-bg); border-left: 4px solid var(--note-line); border-radius: 6px; }
+.table-wrap { overflow-x: auto; margin: 12px 0 18px; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
+th { background: var(--th-bg); }
+figure.diagram { margin: 16px 0 20px; padding: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+figure.diagram svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+figure.diagram figcaption { color: #59636e; font-size: 13px; text-align: center; margin-top: 6px; }
+button.theme { font: inherit; font-size: 13px; color: var(--fg); background: var(--soft); border: 1px solid var(--line);
+  border-radius: 8px; padding: 5px 10px; cursor: pointer; white-space: nowrap; }
+.menu-btn { display: none; }
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.hl .hll { background-color: #ffffcc }
+.hl { background: #f8f8f8; }
+.hl .c { color: #3D7B7B; font-style: italic } /* Comment */
+.hl .err { border: 1px solid #F00 } /* Error */
+.hl .k { color: #008000; font-weight: bold } /* Keyword */
+.hl .o { color: #666 } /* Operator */
+.hl .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.hl .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.hl .cp { color: #9C6500 } /* Comment.Preproc */
+.hl .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.hl .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.hl .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.hl .gd { color: #A00000 } /* Generic.Deleted */
+.hl .ge { font-style: italic } /* Generic.Emph */
+.hl .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.hl .gr { color: #E40000 } /* Generic.Error */
+.hl .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.hl .gi { color: #008400 } /* Generic.Inserted */
+.hl .go { color: #717171 } /* Generic.Output */
+.hl .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.hl .gs { font-weight: bold } /* Generic.Strong */
+.hl .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.hl .gt { color: #04D } /* Generic.Traceback */
+.hl .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.hl .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.hl .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.hl .kp { color: #008000 } /* Keyword.Pseudo */
+.hl .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.hl .kt { color: #B00040 } /* Keyword.Type */
+.hl .m { color: #666 } /* Literal.Number */
+.hl .s { color: #BA2121 } /* Literal.String */
+.hl .na { color: #687822 } /* Name.Attribute */
+.hl .nb { color: #008000 } /* Name.Builtin */
+.hl .nc { color: #00F; font-weight: bold } /* Name.Class */
+.hl .no { color: #800 } /* Name.Constant */
+.hl .nd { color: #A2F } /* Name.Decorator */
+.hl .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.hl .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.hl .nf { color: #00F } /* Name.Function */
+.hl .nl { color: #767600 } /* Name.Label */
+.hl .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.hl .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.hl .nv { color: #19177C } /* Name.Variable */
+.hl .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.hl .w { color: #BBB } /* Text.Whitespace */
+.hl .mb { color: #666 } /* Literal.Number.Bin */
+.hl .mf { color: #666 } /* Literal.Number.Float */
+.hl .mh { color: #666 } /* Literal.Number.Hex */
+.hl .mi { color: #666 } /* Literal.Number.Integer */
+.hl .mo { color: #666 } /* Literal.Number.Oct */
+.hl .sa { color: #BA2121 } /* Literal.String.Affix */
+.hl .sb { color: #BA2121 } /* Literal.String.Backtick */
+.hl .sc { color: #BA2121 } /* Literal.String.Char */
+.hl .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.hl .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.hl .s2 { color: #BA2121 } /* Literal.String.Double */
+.hl .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.hl .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.hl .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.hl .sx { color: #008000 } /* Literal.String.Other */
+.hl .sr { color: #A45A77 } /* Literal.String.Regex */
+.hl .s1 { color: #BA2121 } /* Literal.String.Single */
+.hl .ss { color: #19177C } /* Literal.String.Symbol */
+.hl .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.hl .fm { color: #00F } /* Name.Function.Magic */
+.hl .vc { color: #19177C } /* Name.Variable.Class */
+.hl .vg { color: #19177C } /* Name.Variable.Global */
+.hl .vi { color: #19177C } /* Name.Variable.Instance */
+.hl .vm { color: #19177C } /* Name.Variable.Magic */
+.hl .il { color: #666 } /* Literal.Number.Integer.Long */
+@media (prefers-color-scheme: dark) {
+pre { line-height: 125%; }
+td.linenos .normal { color: #6e7681; background-color: #0d1117; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: #6e7681; background-color: #0d1117; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #e6edf3; background-color: #6e7681; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #e6edf3; background-color: #6e7681; padding-left: 5px; padding-right: 5px; }
+:root:not([data-theme=light]) .hl .hll { background-color: #6e7681 }
+:root:not([data-theme=light]) .hl { background: #0d1117; color: #E6EDF3 }
+:root:not([data-theme=light]) .hl .c { color: #8B949E; font-style: italic } /* Comment */
+:root:not([data-theme=light]) .hl .err { color: #F85149 } /* Error */
+:root:not([data-theme=light]) .hl .esc { color: #E6EDF3 } /* Escape */
+:root:not([data-theme=light]) .hl .g { color: #E6EDF3 } /* Generic */
+:root:not([data-theme=light]) .hl .k { color: #FF7B72 } /* Keyword */
+:root:not([data-theme=light]) .hl .l { color: #A5D6FF } /* Literal */
+:root:not([data-theme=light]) .hl .n { color: #E6EDF3 } /* Name */
+:root:not([data-theme=light]) .hl .o { color: #FF7B72; font-weight: bold } /* Operator */
+:root:not([data-theme=light]) .hl .x { color: #E6EDF3 } /* Other */
+:root:not([data-theme=light]) .hl .p { color: #E6EDF3 } /* Punctuation */
+:root:not([data-theme=light]) .hl .ch { color: #8B949E; font-style: italic } /* Comment.Hashbang */
+:root:not([data-theme=light]) .hl .cm { color: #8B949E; font-style: italic } /* Comment.Multiline */
+:root:not([data-theme=light]) .hl .cp { color: #8B949E; font-weight: bold; font-style: italic } /* Comment.Preproc */
+:root:not([data-theme=light]) .hl .cpf { color: #8B949E; font-style: italic } /* Comment.PreprocFile */
+:root:not([data-theme=light]) .hl .c1 { color: #8B949E; font-style: italic } /* Comment.Single */
+:root:not([data-theme=light]) .hl .cs { color: #8B949E; font-weight: bold; font-style: italic } /* Comment.Special */
+:root:not([data-theme=light]) .hl .gd { color: #FFA198; background-color: #490202 } /* Generic.Deleted */
+:root:not([data-theme=light]) .hl .ge { color: #E6EDF3; font-style: italic } /* Generic.Emph */
+:root:not([data-theme=light]) .hl .ges { color: #E6EDF3; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+:root:not([data-theme=light]) .hl .gr { color: #FFA198 } /* Generic.Error */
+:root:not([data-theme=light]) .hl .gh { color: #79C0FF; font-weight: bold } /* Generic.Heading */
+:root:not([data-theme=light]) .hl .gi { color: #56D364; background-color: #0F5323 } /* Generic.Inserted */
+:root:not([data-theme=light]) .hl .go { color: #8B949E } /* Generic.Output */
+:root:not([data-theme=light]) .hl .gp { color: #8B949E } /* Generic.Prompt */
+:root:not([data-theme=light]) .hl .gs { color: #E6EDF3; font-weight: bold } /* Generic.Strong */
+:root:not([data-theme=light]) .hl .gu { color: #79C0FF } /* Generic.Subheading */
+:root:not([data-theme=light]) .hl .gt { color: #FF7B72 } /* Generic.Traceback */
+:root:not([data-theme=light]) .hl .g-Underline { color: #E6EDF3; text-decoration: underline } /* Generic.Underline */
+:root:not([data-theme=light]) .hl .kc { color: #79C0FF } /* Keyword.Constant */
+:root:not([data-theme=light]) .hl .kd { color: #FF7B72 } /* Keyword.Declaration */
+:root:not([data-theme=light]) .hl .kn { color: #FF7B72 } /* Keyword.Namespace */
+:root:not([data-theme=light]) .hl .kp { color: #79C0FF } /* Keyword.Pseudo */
+:root:not([data-theme=light]) .hl .kr { color: #FF7B72 } /* Keyword.Reserved */
+:root:not([data-theme=light]) .hl .kt { color: #FF7B72 } /* Keyword.Type */
+:root:not([data-theme=light]) .hl .ld { color: #79C0FF } /* Literal.Date */
+:root:not([data-theme=light]) .hl .m { color: #A5D6FF } /* Literal.Number */
+:root:not([data-theme=light]) .hl .s { color: #A5D6FF } /* Literal.String */
+:root:not([data-theme=light]) .hl .na { color: #E6EDF3 } /* Name.Attribute */
+:root:not([data-theme=light]) .hl .nb { color: #E6EDF3 } /* Name.Builtin */
+:root:not([data-theme=light]) .hl .nc { color: #F0883E; font-weight: bold } /* Name.Class */
+:root:not([data-theme=light]) .hl .no { color: #79C0FF; font-weight: bold } /* Name.Constant */
+:root:not([data-theme=light]) .hl .nd { color: #D2A8FF; font-weight: bold } /* Name.Decorator */
+:root:not([data-theme=light]) .hl .ni { color: #FFA657 } /* Name.Entity */
+:root:not([data-theme=light]) .hl .ne { color: #F0883E; font-weight: bold } /* Name.Exception */
+:root:not([data-theme=light]) .hl .nf { color: #D2A8FF; font-weight: bold } /* Name.Function */
+:root:not([data-theme=light]) .hl .nl { color: #79C0FF; font-weight: bold } /* Name.Label */
+:root:not([data-theme=light]) .hl .nn { color: #FF7B72 } /* Name.Namespace */
+:root:not([data-theme=light]) .hl .nx { color: #E6EDF3 } /* Name.Other */
+:root:not([data-theme=light]) .hl .py { color: #79C0FF } /* Name.Property */
+:root:not([data-theme=light]) .hl .nt { color: #7EE787 } /* Name.Tag */
+:root:not([data-theme=light]) .hl .nv { color: #79C0FF } /* Name.Variable */
+:root:not([data-theme=light]) .hl .ow { color: #FF7B72; font-weight: bold } /* Operator.Word */
+:root:not([data-theme=light]) .hl .pm { color: #E6EDF3 } /* Punctuation.Marker */
+:root:not([data-theme=light]) .hl .w { color: #6E7681 } /* Text.Whitespace */
+:root:not([data-theme=light]) .hl .mb { color: #A5D6FF } /* Literal.Number.Bin */
+:root:not([data-theme=light]) .hl .mf { color: #A5D6FF } /* Literal.Number.Float */
+:root:not([data-theme=light]) .hl .mh { color: #A5D6FF } /* Literal.Number.Hex */
+:root:not([data-theme=light]) .hl .mi { color: #A5D6FF } /* Literal.Number.Integer */
+:root:not([data-theme=light]) .hl .mo { color: #A5D6FF } /* Literal.Number.Oct */
+:root:not([data-theme=light]) .hl .sa { color: #79C0FF } /* Literal.String.Affix */
+:root:not([data-theme=light]) .hl .sb { color: #A5D6FF } /* Literal.String.Backtick */
+:root:not([data-theme=light]) .hl .sc { color: #A5D6FF } /* Literal.String.Char */
+:root:not([data-theme=light]) .hl .dl { color: #79C0FF } /* Literal.String.Delimiter */
+:root:not([data-theme=light]) .hl .sd { color: #A5D6FF } /* Literal.String.Doc */
+:root:not([data-theme=light]) .hl .s2 { color: #A5D6FF } /* Literal.String.Double */
+:root:not([data-theme=light]) .hl .se { color: #79C0FF } /* Literal.String.Escape */
+:root:not([data-theme=light]) .hl .sh { color: #79C0FF } /* Literal.String.Heredoc */
+:root:not([data-theme=light]) .hl .si { color: #A5D6FF } /* Literal.String.Interpol */
+:root:not([data-theme=light]) .hl .sx { color: #A5D6FF } /* Literal.String.Other */
+:root:not([data-theme=light]) .hl .sr { color: #79C0FF } /* Literal.String.Regex */
+:root:not([data-theme=light]) .hl .s1 { color: #A5D6FF } /* Literal.String.Single */
+:root:not([data-theme=light]) .hl .ss { color: #A5D6FF } /* Literal.String.Symbol */
+:root:not([data-theme=light]) .hl .bp { color: #E6EDF3 } /* Name.Builtin.Pseudo */
+:root:not([data-theme=light]) .hl .fm { color: #D2A8FF; font-weight: bold } /* Name.Function.Magic */
+:root:not([data-theme=light]) .hl .vc { color: #79C0FF } /* Name.Variable.Class */
+:root:not([data-theme=light]) .hl .vg { color: #79C0FF } /* Name.Variable.Global */
+:root:not([data-theme=light]) .hl .vi { color: #79C0FF } /* Name.Variable.Instance */
+:root:not([data-theme=light]) .hl .vm { color: #79C0FF } /* Name.Variable.Magic */
+:root:not([data-theme=light]) .hl .il { color: #A5D6FF } /* Literal.Number.Integer.Long */
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: #6e7681; background-color: #0d1117; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: #6e7681; background-color: #0d1117; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #e6edf3; background-color: #6e7681; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #e6edf3; background-color: #6e7681; padding-left: 5px; padding-right: 5px; }
+:root[data-theme=dark] .hl .hll { background-color: #6e7681 }
+:root[data-theme=dark] .hl { background: #0d1117; color: #E6EDF3 }
+:root[data-theme=dark] .hl .c { color: #8B949E; font-style: italic } /* Comment */
+:root[data-theme=dark] .hl .err { color: #F85149 } /* Error */
+:root[data-theme=dark] .hl .esc { color: #E6EDF3 } /* Escape */
+:root[data-theme=dark] .hl .g { color: #E6EDF3 } /* Generic */
+:root[data-theme=dark] .hl .k { color: #FF7B72 } /* Keyword */
+:root[data-theme=dark] .hl .l { color: #A5D6FF } /* Literal */
+:root[data-theme=dark] .hl .n { color: #E6EDF3 } /* Name */
+:root[data-theme=dark] .hl .o { color: #FF7B72; font-weight: bold } /* Operator */
+:root[data-theme=dark] .hl .x { color: #E6EDF3 } /* Other */
+:root[data-theme=dark] .hl .p { color: #E6EDF3 } /* Punctuation */
+:root[data-theme=dark] .hl .ch { color: #8B949E; font-style: italic } /* Comment.Hashbang */
+:root[data-theme=dark] .hl .cm { color: #8B949E; font-style: italic } /* Comment.Multiline */
+:root[data-theme=dark] .hl .cp { color: #8B949E; font-weight: bold; font-style: italic } /* Comment.Preproc */
+:root[data-theme=dark] .hl .cpf { color: #8B949E; font-style: italic } /* Comment.PreprocFile */
+:root[data-theme=dark] .hl .c1 { color: #8B949E; font-style: italic } /* Comment.Single */
+:root[data-theme=dark] .hl .cs { color: #8B949E; font-weight: bold; font-style: italic } /* Comment.Special */
+:root[data-theme=dark] .hl .gd { color: #FFA198; background-color: #490202 } /* Generic.Deleted */
+:root[data-theme=dark] .hl .ge { color: #E6EDF3; font-style: italic } /* Generic.Emph */
+:root[data-theme=dark] .hl .ges { color: #E6EDF3; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+:root[data-theme=dark] .hl .gr { color: #FFA198 } /* Generic.Error */
+:root[data-theme=dark] .hl .gh { color: #79C0FF; font-weight: bold } /* Generic.Heading */
+:root[data-theme=dark] .hl .gi { color: #56D364; background-color: #0F5323 } /* Generic.Inserted */
+:root[data-theme=dark] .hl .go { color: #8B949E } /* Generic.Output */
+:root[data-theme=dark] .hl .gp { color: #8B949E } /* Generic.Prompt */
+:root[data-theme=dark] .hl .gs { color: #E6EDF3; font-weight: bold } /* Generic.Strong */
+:root[data-theme=dark] .hl .gu { color: #79C0FF } /* Generic.Subheading */
+:root[data-theme=dark] .hl .gt { color: #FF7B72 } /* Generic.Traceback */
+:root[data-theme=dark] .hl .g-Underline { color: #E6EDF3; text-decoration: underline } /* Generic.Underline */
+:root[data-theme=dark] .hl .kc { color: #79C0FF } /* Keyword.Constant */
+:root[data-theme=dark] .hl .kd { color: #FF7B72 } /* Keyword.Declaration */
+:root[data-theme=dark] .hl .kn { color: #FF7B72 } /* Keyword.Namespace */
+:root[data-theme=dark] .hl .kp { color: #79C0FF } /* Keyword.Pseudo */
+:root[data-theme=dark] .hl .kr { color: #FF7B72 } /* Keyword.Reserved */
+:root[data-theme=dark] .hl .kt { color: #FF7B72 } /* Keyword.Type */
+:root[data-theme=dark] .hl .ld { color: #79C0FF } /* Literal.Date */
+:root[data-theme=dark] .hl .m { color: #A5D6FF } /* Literal.Number */
+:root[data-theme=dark] .hl .s { color: #A5D6FF } /* Literal.String */
+:root[data-theme=dark] .hl .na { color: #E6EDF3 } /* Name.Attribute */
+:root[data-theme=dark] .hl .nb { color: #E6EDF3 } /* Name.Builtin */
+:root[data-theme=dark] .hl .nc { color: #F0883E; font-weight: bold } /* Name.Class */
+:root[data-theme=dark] .hl .no { color: #79C0FF; font-weight: bold } /* Name.Constant */
+:root[data-theme=dark] .hl .nd { color: #D2A8FF; font-weight: bold } /* Name.Decorator */
+:root[data-theme=dark] .hl .ni { color: #FFA657 } /* Name.Entity */
+:root[data-theme=dark] .hl .ne { color: #F0883E; font-weight: bold } /* Name.Exception */
+:root[data-theme=dark] .hl .nf { color: #D2A8FF; font-weight: bold } /* Name.Function */
+:root[data-theme=dark] .hl .nl { color: #79C0FF; font-weight: bold } /* Name.Label */
+:root[data-theme=dark] .hl .nn { color: #FF7B72 } /* Name.Namespace */
+:root[data-theme=dark] .hl .nx { color: #E6EDF3 } /* Name.Other */
+:root[data-theme=dark] .hl .py { color: #79C0FF } /* Name.Property */
+:root[data-theme=dark] .hl .nt { color: #7EE787 } /* Name.Tag */
+:root[data-theme=dark] .hl .nv { color: #79C0FF } /* Name.Variable */
+:root[data-theme=dark] .hl .ow { color: #FF7B72; font-weight: bold } /* Operator.Word */
+:root[data-theme=dark] .hl .pm { color: #E6EDF3 } /* Punctuation.Marker */
+:root[data-theme=dark] .hl .w { color: #6E7681 } /* Text.Whitespace */
+:root[data-theme=dark] .hl .mb { color: #A5D6FF } /* Literal.Number.Bin */
+:root[data-theme=dark] .hl .mf { color: #A5D6FF } /* Literal.Number.Float */
+:root[data-theme=dark] .hl .mh { color: #A5D6FF } /* Literal.Number.Hex */
+:root[data-theme=dark] .hl .mi { color: #A5D6FF } /* Literal.Number.Integer */
+:root[data-theme=dark] .hl .mo { color: #A5D6FF } /* Literal.Number.Oct */
+:root[data-theme=dark] .hl .sa { color: #79C0FF } /* Literal.String.Affix */
+:root[data-theme=dark] .hl .sb { color: #A5D6FF } /* Literal.String.Backtick */
+:root[data-theme=dark] .hl .sc { color: #A5D6FF } /* Literal.String.Char */
+:root[data-theme=dark] .hl .dl { color: #79C0FF } /* Literal.String.Delimiter */
+:root[data-theme=dark] .hl .sd { color: #A5D6FF } /* Literal.String.Doc */
+:root[data-theme=dark] .hl .s2 { color: #A5D6FF } /* Literal.String.Double */
+:root[data-theme=dark] .hl .se { color: #79C0FF } /* Literal.String.Escape */
+:root[data-theme=dark] .hl .sh { color: #79C0FF } /* Literal.String.Heredoc */
+:root[data-theme=dark] .hl .si { color: #A5D6FF } /* Literal.String.Interpol */
+:root[data-theme=dark] .hl .sx { color: #A5D6FF } /* Literal.String.Other */
+:root[data-theme=dark] .hl .sr { color: #79C0FF } /* Literal.String.Regex */
+:root[data-theme=dark] .hl .s1 { color: #A5D6FF } /* Literal.String.Single */
+:root[data-theme=dark] .hl .ss { color: #A5D6FF } /* Literal.String.Symbol */
+:root[data-theme=dark] .hl .bp { color: #E6EDF3 } /* Name.Builtin.Pseudo */
+:root[data-theme=dark] .hl .fm { color: #D2A8FF; font-weight: bold } /* Name.Function.Magic */
+:root[data-theme=dark] .hl .vc { color: #79C0FF } /* Name.Variable.Class */
+:root[data-theme=dark] .hl .vg { color: #79C0FF } /* Name.Variable.Global */
+:root[data-theme=dark] .hl .vi { color: #79C0FF } /* Name.Variable.Instance */
+:root[data-theme=dark] .hl .vm { color: #79C0FF } /* Name.Variable.Magic */
+:root[data-theme=dark] .hl .il { color: #A5D6FF } /* Literal.Number.Integer.Long */
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  nav.toc { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 12px 16px; display: none; }
+  nav.toc.open { display: block; }
+  .menu-btn { display: inline-block; }
+  main { padding: 16px 16px 60px; }
+  h1 { font-size: 25px; }
+}
+@media print {
+  nav.toc, button.copy, button.theme, .menu-btn { display: none !important; }
+  .layout { display: block; }
+  main { padding: 0; }
+  .code, figure.diagram, table { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc"><p class="toc-title">Sadržaj</p><ul><li class="h2"><a href="#1-pocetni-projekat-zadatka">1. Početni projekat zadatka</a></li><li class="h2"><a href="#2-osnovni-zadatak">2. Osnovni zadatak</a></li><li class="h2"><a href="#3-dodatni-zadatak">3. Dodatni zadatak</a></li><li class="h2"><a href="#4-moguci-problemi">4. Mogući problemi</a></li></ul></nav>
+<main>
+<header class="top">
+<div><h1>Vježbe 9: zadatak – lista proizvoda s API-ja</h1></div>
+<div><button class="menu-btn theme" type="button" id="menu">Sadržaj</button>
+<button class="theme" type="button" id="theme" title="Svijetla / tamna tema">Tema</button></div>
+</header>
+<p>U zadatku se izrađuje stranica administracije za prikaz liste proizvoda učitane s Web API-ja. Koriste se Market Backend iz vježbi 7 i početni projekat zadatka, u kojem su moduli i rute organizovani kao u frontendu početnog projekta (<code>starter/Market.Frontend</code>). Komunikacija s API-jem (<code>HttpClient</code>) detaljno se obrađuje na narednim vježbama. U ovom zadatku koristi se samo zahtjev <code>GET</code>.</p><h2 id="1-pocetni-projekat-zadatka">1. Početni projekat zadatka</h2><p>Početni projekat kreiran je komandom <code>ng new</code> navedenom u materijalu s vježbi 9. U folderu <code>src/app</code> zatim su izvršene komande prikazane u nastavku.</p><div class="code"><div class="code-head"><span class="file">Terminal (u folderu src/app)</span><button class="copy" type="button" aria-label="Kopiraj kod">Kopiraj</button></div><pre><code class="hl"><span class="nb">md </span><span class="n">modules</span>
+<span class="nb">cd </span><span class="n">modules</span>
+
+<span class="n">ng</span> <span class="n">g</span> <span class="n">module</span> <span class="n">shared</span>
+<span class="n">ng</span> <span class="n">g</span> <span class="n">module</span> <span class="n">public</span> <span class="p">-</span><span class="n">-routing</span>
+<span class="n">ng</span> <span class="n">g</span> <span class="n">module</span> <span class="n">client</span> <span class="p">-</span><span class="n">-routing</span>
+<span class="n">ng</span> <span class="n">g</span> <span class="n">module</span> <span class="n">admin</span> <span class="p">-</span><span class="n">-routing</span>
+<span class="n">ng</span> <span class="n">g</span> <span class="n">module</span> <span class="n">auth</span> <span class="p">-</span><span class="n">-routing</span>
+
+<span class="nb">cd </span><span class="n">admin</span>
+<span class="n">ng</span> <span class="n">g</span> <span class="n">component</span> <span class="n">catalogs</span>
+<span class="n">ng</span> <span class="n">g</span> <span class="n">component</span> <span class="n">catalogs</span><span class="p">/</span><span class="n">products</span>
+<span class="n">ng</span> <span class="n">g</span> <span class="n">component</span> <span class="n">catalogs</span><span class="p">/</span><span class="n">products</span><span class="p">/</span><span class="n">products-add</span>
+<span class="n">ng</span> <span class="n">g</span> <span class="n">component</span> <span class="n">catalogs</span><span class="p">/</span><span class="n">products</span><span class="p">/</span><span class="n">products-edit</span></code></pre></div><div class="table-wrap"><table><thead><tr><th>Fajl ili folder</th><th>Sadržaj</th></tr></thead><tbody><tr><td><code>app-routing-module.ts</code></td><td>Moduli <code>public</code>, <code>client</code>, <code>auth</code> i <code>admin</code> učitavaju se tek nakon otvaranja odgovarajuće rute (lazy loading, <code>loadChildren</code>). Početna ruta vodi na <code>/admin</code>.</td></tr><tr><td><code>modules/admin/admin-routing-module.ts</code></td><td>Komponenta <code>Catalogs</code> služi kao okvir s podmenijem i elementom <code>&lt;router-outlet&gt;</code> u kojem se prikazuju komponente <code>Products</code>, <code>ProductsAdd</code> i <code>ProductsEdit</code>.</td></tr><tr><td><code>modules/admin/catalogs/products/</code></td><td>Lista proizvoda izrađuje se u ovom zadatku.</td></tr><tr><td><code>products-add/</code>, <code>products-edit/</code></td><td>Stranice su bez formi. Forme se izrađuju na narednim vježbama.</td></tr><tr><td><code>modules/shared/</code></td><td>Modul za zajedničke komponente trenutno je prazan.</td></tr></tbody></table></div><div class="code"><div class="code-head"><span class="file">src/app/modules/admin/admin-routing-module.ts</span><button class="copy" type="button" aria-label="Kopiraj kod">Kopiraj</button></div><pre><code class="hl"><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">NgModule</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'@angular/core'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">RouterModule</span><span class="p">,</span><span class="w"> </span><span class="nx">Routes</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'@angular/router'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">Catalogs</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./catalogs/catalogs'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">Products</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./catalogs/products/products'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">ProductsAdd</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./catalogs/products/products-add/products-add'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">ProductsEdit</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./catalogs/products/products-edit/products-edit'</span><span class="p">;</span>
+
+<span class="c1">// Rute modula admin, relativno u odnosu na /admin.</span>
+<span class="c1">// Catalogs je okvir (podmeni i &lt;router-outlet&gt;), a djeca se prikazuju unutar njega.</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">routes</span><span class="o">:</span><span class="w"> </span><span class="kt">Routes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">path</span><span class="o">:</span><span class="w"> </span><span class="s1">''</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">component</span><span class="o">:</span><span class="w"> </span><span class="kt">Catalogs</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">children</span><span class="o">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">      </span><span class="p">{</span><span class="w"> </span><span class="nx">path</span><span class="o">:</span><span class="w"> </span><span class="s1">''</span><span class="p">,</span><span class="w"> </span><span class="nx">redirectTo</span><span class="o">:</span><span class="w"> </span><span class="s1">'products'</span><span class="p">,</span><span class="w"> </span><span class="nx">pathMatch</span><span class="o">:</span><span class="w"> </span><span class="s1">'full'</span><span class="w"> </span><span class="p">},</span>
+<span class="w">      </span><span class="p">{</span><span class="w"> </span><span class="nx">path</span><span class="o">:</span><span class="w"> </span><span class="s1">'products'</span><span class="p">,</span><span class="w"> </span><span class="nx">component</span><span class="o">:</span><span class="w"> </span><span class="kt">Products</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="c1">// /admin/products</span>
+<span class="w">      </span><span class="p">{</span><span class="w"> </span><span class="nx">path</span><span class="o">:</span><span class="w"> </span><span class="s1">'products/add'</span><span class="p">,</span><span class="w"> </span><span class="nx">component</span><span class="o">:</span><span class="w"> </span><span class="kt">ProductsAdd</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="c1">// /admin/products/add</span>
+<span class="w">      </span><span class="p">{</span><span class="w"> </span><span class="nx">path</span><span class="o">:</span><span class="w"> </span><span class="s1">'products/:id/edit'</span><span class="p">,</span><span class="w"> </span><span class="nx">component</span><span class="o">:</span><span class="w"> </span><span class="kt">ProductsEdit</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="c1">// /admin/products/5/edit</span>
+<span class="w">    </span><span class="p">],</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="p">];</span>
+
+<span class="kd">@NgModule</span><span class="p">({</span>
+<span class="w">  </span><span class="nx">imports</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="nx">RouterModule</span><span class="p">.</span><span class="nx">forChild</span><span class="p">(</span><span class="nx">routes</span><span class="p">)],</span>
+<span class="w">  </span><span class="nx">exports</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="nx">RouterModule</span><span class="p">],</span>
+<span class="p">})</span>
+<span class="k">export</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nx">AdminRoutingModule</span><span class="w"> </span><span class="p">{}</span></code></pre></div><p><strong>Pokretanje</strong></p><ul><li>Pokrenuti Market Backend iz vježbi 7 prema pododjeljku „Pokretanje s backendom” u materijalu s vježbi 9 i u Swaggeru provjeriti <code>GET /Products</code>.</li><li>Arhivu <code>V09-zadatak-lista-proizvoda-starter.zip</code> raspakovati u folder s kratkom putanjom, npr. <code>C:\RS1</code>, te pokrenuti frontend kako je prikazano u nastavku.</li></ul><div class="code"><div class="code-head"><span class="file">Terminal</span><button class="copy" type="button" aria-label="Kopiraj kod">Kopiraj</button></div><pre><code class="hl"><span class="nb">cd </span><span class="n">C</span><span class="p">:\</span><span class="n">RS1</span><span class="p">\</span><span class="n">rs1-v09-api</span>
+<span class="n">npm</span> <span class="n">install</span>
+<span class="n">npm</span> <span class="nb">start</span></code></pre></div><ul><li>Otvoriti <code>http://localhost:4200</code>. Aplikacija mora raditi na portu 4200 jer backend dozvoljava zahtjeve samo s te adrese (CORS).</li></ul><p>Umjesto početnog projekta zadatka može se koristiti vlastiti projekat s vježbi, uz iste komande i rute.</p><h2 id="2-osnovni-zadatak">2. Osnovni zadatak</h2><p><strong>1. HttpClient</strong></p><p>U fajlu <code>app-module.ts</code> u listu <code>providers</code> dodati <code>provideHttpClient()</code>. Ako se taj korak izostavi, pri otvaranju stranice javlja se greška <code>NullInjectorError: No provider for HttpClient</code>.</p><div class="code"><div class="code-head"><span class="file">src/app/app-module.ts (dio)</span><button class="copy" type="button" aria-label="Kopiraj kod">Kopiraj</button></div><pre><code class="hl"><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">provideHttpClient</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'@angular/common/http'</span><span class="p">;</span>
+
+<span class="c1">// ...</span>
+<span class="w">  </span><span class="nx">providers</span><span class="o">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="nx">provideBrowserGlobalErrorListeners</span><span class="p">(),</span>
+<span class="w">    </span><span class="nx">provideZoneChangeDetection</span><span class="p">({</span><span class="w"> </span><span class="nx">eventCoalescing</span><span class="o">:</span><span class="w"> </span><span class="kt">true</span><span class="w"> </span><span class="p">}),</span>
+<span class="w">    </span><span class="nx">provideHttpClient</span><span class="p">(),</span>
+<span class="w">  </span><span class="p">],</span></code></pre></div><p><strong>2. Model podataka</strong></p><p>U folderu <code>products</code> kreirati fajl <code>product-models.ts</code> s konstantom <code>API_URL</code> i interfejsima koji odgovaraju strukturi odgovora na zahtjev <code>GET /Products</code>. Odgovor se može pregledati u Swaggeru.</p><div class="code"><div class="code-head"><span class="file">Odgovor na GET /Products?paging.page=1&amp;paging.pageSize=2</span><button class="copy" type="button" aria-label="Kopiraj kod">Kopiraj</button></div><pre><code class="hl"><span class="p">{</span>
+<span class="w">  </span><span class="nt">"items"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="mi">13</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"AMD Ryzen 9 7950X"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"16-Core, 32-Thread Desktop Processor, 5.7 GHz Max Boost"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"price"</span><span class="p">:</span><span class="w"> </span><span class="mf">899.0</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"stockQuantity"</span><span class="p">:</span><span class="w"> </span><span class="mi">15</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"categoryName"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Komponente"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"isEnabled"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"imageUrl"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="mi">6</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Apple iPhone 15 Pro Max"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"6.7\" Super Retina XDR, A17 Pro, 256GB, Titanium Design"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"price"</span><span class="p">:</span><span class="w"> </span><span class="mf">1899.0</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"stockQuantity"</span><span class="p">:</span><span class="w"> </span><span class="mi">18</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"categoryName"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Mobilni uređaji"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"isEnabled"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"imageUrl"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">],</span>
+<span class="w">  </span><span class="nt">"pageSize"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"currentPage"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"includedTotal"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"totalItems"</span><span class="p">:</span><span class="w"> </span><span class="mi">16</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"totalPages"</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span>
+<span class="p">}</span></code></pre></div><div class="code"><div class="code-head"><span class="file">src/app/modules/admin/catalogs/products/product-models.ts</span><button class="copy" type="button" aria-label="Kopiraj kod">Kopiraj</button></div><pre><code class="hl"><span class="c1">// Oblik podataka koje vraća Web API (Market Backend, V07).</span>
+
+<span class="k">export</span><span class="w"> </span><span class="kd">const</span><span class="w"> </span><span class="nx">API_URL</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'https://localhost:7100'</span><span class="p">;</span>
+
+<span class="c1">// Jedna stavka liste: GET /Products</span>
+<span class="k">export</span><span class="w"> </span><span class="kd">interface</span><span class="w"> </span><span class="nx">ProductListItem</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">description</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">price</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">stockQuantity</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">categoryName</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">isEnabled</span><span class="o">:</span><span class="w"> </span><span class="kt">boolean</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="c1">// Odgovor liste s pagingom</span>
+<span class="k">export</span><span class="w"> </span><span class="kd">interface</span><span class="w"> </span><span class="nx">PageResult</span><span class="o">&lt;</span><span class="nx">T</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">items</span><span class="o">:</span><span class="w"> </span><span class="kt">T</span><span class="p">[];</span>
+<span class="w">  </span><span class="nx">pageSize</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">currentPage</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">totalItems</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">totalPages</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div><p><strong>3. Učitavanje liste</strong></p><p>U komponenti <code>Products</code> (<code>products.ts</code>) injektovati <code>HttpClient</code> i u metodi <code>ngOnInit</code> pozvati <code>GET /Products</code> s parametrima <code>paging.page=1</code> i <code>paging.pageSize=10</code>. Pri obradi odgovora u metodi <code>subscribe</code> vrijednost polja <code>items</code> upisati u niz <code>proizvodi</code>, a vrijednost polja <code>totalItems</code> u polje <code>ukupno</code>.</p><div class="code"><div class="code-head"><span class="file">products.ts (skraćeno, bez dekoratora @Component)</span><button class="copy" type="button" aria-label="Kopiraj kod">Kopiraj</button></div><pre><code class="hl"><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">Component</span><span class="p">,</span><span class="w"> </span><span class="nx">OnInit</span><span class="p">,</span><span class="w"> </span><span class="nx">inject</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'@angular/core'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">HttpClient</span><span class="p">,</span><span class="w"> </span><span class="nx">HttpParams</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'@angular/common/http'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">API_URL</span><span class="p">,</span><span class="w"> </span><span class="nx">PageResult</span><span class="p">,</span><span class="w"> </span><span class="nx">ProductListItem</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./product-models'</span><span class="p">;</span>
+
+<span class="k">export</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nx">Products</span><span class="w"> </span><span class="k">implements</span><span class="w"> </span><span class="nx">OnInit</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">private</span><span class="w"> </span><span class="nx">http</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">inject</span><span class="p">(</span><span class="nx">HttpClient</span><span class="p">);</span>
+
+<span class="w">  </span><span class="nx">proizvodi</span><span class="o">:</span><span class="w"> </span><span class="kt">ProductListItem</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[];</span>
+<span class="w">  </span><span class="nx">ukupno</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0</span><span class="p">;</span>
+
+<span class="w">  </span><span class="nx">ngOnInit</span><span class="p">()</span><span class="o">:</span><span class="w"> </span><span class="ow">void</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">params</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">HttpParams</span><span class="p">().</span><span class="nx">set</span><span class="p">(</span><span class="s1">'paging.page'</span><span class="p">,</span><span class="w"> </span><span class="mf">1</span><span class="p">).</span><span class="nx">set</span><span class="p">(</span><span class="s1">'paging.pageSize'</span><span class="p">,</span><span class="w"> </span><span class="mf">10</span><span class="p">);</span>
+
+<span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="nx">http</span><span class="p">.</span><span class="nx">get</span><span class="o">&lt;</span><span class="nx">PageResult</span><span class="o">&lt;</span><span class="nx">ProductListItem</span><span class="o">&gt;&gt;</span><span class="p">(</span><span class="sb">`</span><span class="si">${</span><span class="nx">API_URL</span><span class="si">}</span><span class="sb">/Products`</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">params</span><span class="w"> </span><span class="p">}).</span><span class="nx">subscribe</span><span class="p">({</span>
+<span class="w">      </span><span class="nx">next</span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="nx">rezultat</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// upisati rezultat.items i rezultat.totalItems</span>
+<span class="w">      </span><span class="p">},</span>
+<span class="w">      </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// postaviti poruku o grešci (err.status)</span>
+<span class="w">      </span><span class="p">},</span>
+<span class="w">    </span><span class="p">});</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div><p><strong>4. Prikaz</strong></p><p>U fajlu <code>products.html</code> pomoću <code>@for</code> (s <code>track p.id</code>) prikazati proizvode u tabeli. Za svaki proizvod prikazati naziv, kategoriju, cijenu formatiranu pomoću pipe-a <code>currency</code> i zalihu. Ako lista nema stavki, pomoću <code>@empty</code> prikazati poruku „Nema proizvoda.” Iznad tabele prikazati ukupan broj proizvoda.</p><p><strong>5. Učitavanje i greška</strong></p><p>Pomoću <code>@if</code> prikazati poruku „Učitavanje…” dok traje zahtjev. U grani <code>error</code> postaviti i prikazati poruku o grešci. Prikaz greške može se provjeriti zaustavljanjem backenda i ponovnim učitavanjem stranice.</p><p><strong>Očekivani rezultat:</strong> s demonstracijskim podacima backenda prikazuje se ukupno 16 proizvoda. Na prvoj stranici prikazuje se 10 proizvoda sortiranih po nazivu, a prvi je „AMD Ryzen 9 7950X”.</p><h2 id="3-dodatni-zadatak">3. Dodatni zadatak</h2><ol><li><strong>Paging.</strong> Postaviti <code>paging.pageSize=5</code> i dodati dugmad „Prethodna” i „Sljedeća” te tekst „Stranica X od Y” (polje <code>totalPages</code>). Dugme „Prethodna” onemogućiti (<code>[disabled]</code>) na prvoj stranici, a dugme „Sljedeća” na posljednjoj. Očekuju se 4 stranice.</li><li><strong>Pretraga.</strong> Dodati polje za pretragu povezano pomoću <code>[(ngModel)]</code> i dugme „Traži”. Pritiskom na dugme poslati parametar <code>search</code> i vratiti prikaz na prvu stranicu. Dodati <code>FormsModule</code> u <code>AdminModule</code> jer je komponenta <code>Products</code> deklarisana u tom modulu. Za pojam „dell” očekuje se prikaz 2 proizvoda.</li><li><strong>Detalji.</strong> U svakom redu tabele dodati link „Detalji” koji vodi na rutu <code>/admin/products/{id}/edit</code> (<code>[routerLink]</code>). U komponenti <code>ProductsEdit</code> pročitati <code>id</code> iz rute (<code>ActivatedRoute</code>) i prikazati proizvod koji vraća <code>GET /Products/{id}</code>. Za nepostojeći proizvod, npr. 999, API vraća status 404, a stranica prikazuje poruku o grešci.</li></ol><div class="code"><div class="code-head"><span class="file">products-edit.ts (dio): id iz rute</span><button class="copy" type="button" aria-label="Kopiraj kod">Kopiraj</button></div><pre><code class="hl"><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">ActivatedRoute</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'@angular/router'</span><span class="p">;</span>
+
+<span class="c1">// ...</span>
+<span class="w">  </span><span class="k">private</span><span class="w"> </span><span class="nx">route</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">inject</span><span class="p">(</span><span class="nx">ActivatedRoute</span><span class="p">);</span>
+
+<span class="w">  </span><span class="nx">ngOnInit</span><span class="p">()</span><span class="o">:</span><span class="w"> </span><span class="ow">void</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Number</span><span class="p">(</span><span class="k">this</span><span class="p">.</span><span class="nx">route</span><span class="p">.</span><span class="nx">snapshot</span><span class="p">.</span><span class="nx">paramMap</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s1">'id'</span><span class="p">));</span><span class="w"> </span><span class="c1">// :id iz rute products/:id/edit</span>
+<span class="w">    </span><span class="c1">// GET `${API_URL}/Products/${id}`</span>
+<span class="w">  </span><span class="p">}</span></code></pre></div><h2 id="4-moguci-problemi">4. Mogući problemi</h2><div class="table-wrap"><table><thead><tr><th>Problem</th><th>Rješenje</th></tr></thead><tbody><tr><td><code>NullInjectorError: No provider for HttpClient</code></td><td>U fajlu <code>app-module.ts</code> dodati <code>provideHttpClient()</code> u listu <code>providers</code>.</td></tr><tr><td>U konzoli browsera javlja se greška CORS</td><td>Provjeriti radi li aplikacija na portu 4200 i je li backend pokrenut.</td></tr><tr><td><code>net::ERR_CERT_AUTHORITY_INVALID</code></td><td>Razvojni HTTPS certifikat nije označen kao pouzdan. Izvršiti komandu <code>dotnet dev-certs https --trust</code> i ponovo pokrenuti browser.</td></tr><tr><td><code>Can&#x27;t bind to &#x27;ngModel&#x27;</code></td><td>Uvesti <code>FormsModule</code> u modul u kojem je komponenta deklarisana (<code>AdminModule</code>).</td></tr><tr><td>Podaci su učitani, ali se tabela ne osvježava</td><td>Projekat je kreiran bez <code>zone.js</code> (zoneless). Vidjeti odjeljak „Ako se brojač ne mijenja” u materijalu s vježbi 9.</td></tr></tbody></table></div><p>Rješenje zadatka objavljuje se naknadno.</p>
+</main>
+</div>
+<script>
+(function () {
+  var root = document.documentElement;
+  try { var t = localStorage.getItem("rs1-theme"); if (t) root.setAttribute("data-theme", t); } catch (e) {}
+  document.getElementById("theme").addEventListener("click", function () {
+    var dark = root.getAttribute("data-theme") === "dark" ||
+      (!root.getAttribute("data-theme") && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    var next = dark ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("rs1-theme", next); } catch (e) {}
+  });
+  document.getElementById("menu").addEventListener("click", function () {
+    document.getElementById("toc").classList.toggle("open");
+  });
+  document.querySelectorAll("button.copy").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var text = b.closest(".code").querySelector("pre").innerText;
+      function done() { b.textContent = "Kopirano"; setTimeout(function () { b.textContent = "Kopiraj"; }, 1500); }
+      function fallback() {
+        var ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); done(); } catch (e) {} document.body.removeChild(ta);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+      else fallback();
+    });
+  });
+  var links = Array.prototype.slice.call(document.querySelectorAll("nav.toc a"));
+  var heads = links.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); });
+  function onScroll() {
+    var y = window.scrollY + 40, cur = 0;
+    heads.forEach(function (h, i) { if (h && h.offsetTop <= y) cur = i; });
+    links.forEach(function (a, i) { a.classList.toggle("active", i === cur); });
+  }
+  window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+})();
+</script>
+</body>
+</html>

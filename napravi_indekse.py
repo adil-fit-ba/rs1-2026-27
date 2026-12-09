@@ -142,7 +142,10 @@ def v09(p):
         k("vjezbe-07/V07-Market-Backend-paket-proizvoda.zip", "Market Backend iz vježbi 7 (ZIP)", "Ista ZIP arhiva kao na vježbama 7. Raspakivanje u folder s kratkom putanjom, npr. C:\\RS1\\V07, i pokretanje profila https."),
         k(GHFE, "Frontend početnog projekta (GitHub)", "Folder starter/Market.Frontend na GitHubu i instalacija komandom npm install.")])
       + grupa("4. Samostalna vježba", [
-        k(z + "#11-samostalna-vjezba-kartica-proizvoda", "Kartica proizvoda", "Prikaz liste proizvoda u obliku kartica uz @for, pipe currency i korpu te dodatna komponenta kartice s @Input i @Output.", "istaknuto")]))
+        k(z + "#11-samostalna-vjezba-kartica-proizvoda", "Kartica proizvoda", "Prikaz liste proizvoda u obliku kartica uz @for, pipe currency i korpu te dodatna komponenta kartice s @Input i @Output.", "istaknuto")])
+      + grupa("5. Zadatak – lista proizvoda s API-ja", [
+        k(p + "v09-zadatak-lista-proizvoda.html", "Postavka zadatka", "Učitavanje liste proizvoda s Web API-ja (Market Backend iz vježbi 7) u novoj komponenti modula admin; u dodatnom zadatku paging, pretraga i detalji proizvoda.", "istaknuto"),
+        k(p + "V09-zadatak-lista-proizvoda-starter.zip", "Početni projekat zadatka (ZIP)", "Projekat rs1-v09-api s modulima shared, public, client, admin i auth te rutama. Nakon raspakivanja izvršavaju se komande npm install i npm start, a aplikacija radi na portu 4200.")]))
 
 def v06(p):
     m = p + "v06-market-backend-starter.html"
