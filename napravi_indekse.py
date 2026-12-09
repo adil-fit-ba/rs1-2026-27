@@ -145,7 +145,8 @@ def v09(p):
         k(z + "#11-samostalna-vjezba-kartica-proizvoda", "Kartica proizvoda", "Prikaz liste proizvoda u obliku kartica uz @for, pipe currency i korpu te dodatna komponenta kartice s @Input i @Output.", "istaknuto")])
       + grupa("5. Zadatak – lista proizvoda s API-ja", [
         k(p + "v09-zadatak-lista-proizvoda.html", "Postavka zadatka", "Učitavanje liste proizvoda s Web API-ja (Market Backend iz vježbi 7) u novoj komponenti modula admin; u dodatnom zadatku paging, pretraga i detalji proizvoda.", "istaknuto"),
-        k(p + "V09-zadatak-lista-proizvoda-starter.zip", "Početni projekat zadatka (ZIP)", "Projekat rs1-v09-api s modulima shared, public, client, admin i auth te rutama. Nakon raspakivanja izvršavaju se komande npm install i npm start, a aplikacija radi na portu 4200.")]))
+        k(p + "V09-zadatak-lista-proizvoda-starter.zip", "Početni projekat zadatka (ZIP)", "Projekat rs1-v09-api s modulima shared, public, client, admin i auth te rutama. Nakon raspakivanja izvršavaju se komande npm install i npm start, a aplikacija radi na portu 4200."),
+        k(p + "V09-zadatak-lista-proizvoda-rjesenje.zip", "Rješenje zadatka (ZIP)", "Projekat rs1-v09-api s rješenjem osnovnog i dodatnog zadatka. Nakon raspakivanja izvršavaju se komande npm install i npm start. Market Backend iz vježbi 7 mora biti pokrenut.")]))
 
 def v06(p):
     m = p + "v06-market-backend-starter.html"
