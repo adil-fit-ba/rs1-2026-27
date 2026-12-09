@@ -123,19 +123,25 @@ def v07(p):
         k(z + "#kontrolna-lista", "Kontrolna lista", "Šta mora biti urađeno prije predaje.")]))
 
 
+GHFE = "https://github.com/adil-fit-ba/rs1-2026-27/tree/main/starter/Market.Frontend"
+
+
 def v09(p):
     z = p + "v09-uvod-u-angular.html"
-    return ('  <p class="siva">Uvod u Angular: Node.js i npm, Angular CLI 21, komponenta, data binding, @if i @for, pipe-ovi i prebacivanje tajmera iz JavaScripta u Angular. '
-            'Povezivanje s Web API-jem obrađuje se na narednim vježbama.</p>\n'
+    return ('  <p class="siva">Uvod u Angular uz Node.js, npm i Angular CLI 21, s primjerima komponente, data bindinga, @if i @for, pipe-ova i prijenosa tajmera iz JavaScripta u Angular. '
+            'Povezivanje s Web API-jem na narednim vježbama.</p>\n'
       + grupa("1. Materijal", [
-        k(z, "Uvod u Angular", "Instalacija i novi projekat, komponenta i binding, tajmer iz JavaScripta u Angularu, frontend početnog projekta.", "istaknuto"),
+        k(z, "Uvod u Angular", "Instalacija i izrada novog projekta, komponenta i binding, prijenos tajmera iz JavaScripta u Angular te frontend početnog projekta.", "istaknuto"),
         k(z + "#3-angular-cli-i-novi-projekat", "Novi projekat", "Komanda ng new s opcijama koje se koriste na predmetu (Angular CLI 21, zone.js)."),
-        k(z + "#ako-se-brojac-ne-mijenja", "Ako se brojač ne mijenja", "Projekat bez zone.js (zoneless): brojač se ne osvježava nakon setTimeout. Dva rješenja.")])
+        k(z + "#ako-se-brojac-ne-mijenja", "Ako se brojač ne mijenja", "Dva rješenja za izostanak osvježavanja brojača nakon setTimeout u projektu bez zone.js (zoneless).")])
       + grupa("2. Kod", [
-        k(p + "V09-tajmer-JavaScript.zip", "Tajmer u čistom JavaScriptu (ZIP)", "Polazna verzija primjera: index.html i tajmer.js.")])
-      + grupa("3. Samostalna vježba", [
-        k(z + "#11-samostalna-vjezba-kartica-proizvoda", "Kartica proizvoda", "Lista proizvoda kao kartice: @for, pipe currency i korpa; dodatno komponenta kartice s @Input i @Output.", "istaknuto")]))
-
+        k(p + "V09-tajmer-JavaScript.zip", "Tajmer u čistom JavaScriptu (ZIP)", "Polazna verzija primjera s fajlovima index.html i tajmer.js.")])
+      + grupa("3. Backend i frontend početnog projekta", [
+        k(z + "#pokretanje-s-backendom", "Pokretanje s backendom", "Market Backend iz vježbi 7 (.NET 8, LocalDB) uz frontend početnog projekta, s pokretanjem, prijavom i provjerom zahtjeva.", "istaknuto"),
+        k("vjezbe-07/V07-Market-Backend-paket-proizvoda.zip", "Market Backend iz vježbi 7 (ZIP)", "Ista ZIP arhiva kao na vježbama 7. Raspakivanje u folder s kratkom putanjom, npr. C:\\RS1\\V07, i pokretanje profila https."),
+        k(GHFE, "Frontend početnog projekta (GitHub)", "Folder starter/Market.Frontend na GitHubu i instalacija komandom npm install.")])
+      + grupa("4. Samostalna vježba", [
+        k(z + "#11-samostalna-vjezba-kartica-proizvoda", "Kartica proizvoda", "Prikaz liste proizvoda u obliku kartica uz @for, pipe currency i korpu te dodatna komponenta kartice s @Input i @Output.", "istaknuto")]))
 
 def v06(p):
     m = p + "v06-market-backend-starter.html"
