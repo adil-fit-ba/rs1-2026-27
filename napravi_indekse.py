@@ -135,7 +135,8 @@ def v09(p):
         k(z + "#3-angular-cli-i-novi-projekat", "Novi projekat", "Komanda ng new s opcijama koje se koriste na predmetu (Angular CLI 21, zone.js)."),
         k(z + "#ako-se-brojac-ne-mijenja", "Ako se brojač ne mijenja", "Dva rješenja za izostanak osvježavanja brojača nakon setTimeout u projektu bez zone.js (zoneless).")])
       + grupa("2. Kod", [
-        k(p + "V09-tajmer-JavaScript.zip", "Tajmer u čistom JavaScriptu (ZIP)", "Polazna verzija primjera s fajlovima index.html i tajmer.js.")])
+        k(p + "V09-tajmer-JavaScript.zip", "Tajmer u čistom JavaScriptu (ZIP)", "Polazna verzija primjera s fajlovima index.html i tajmer.js."),
+        k(p + "V09-angular-uvod-rjesenje.zip", "Rješenje vježbi 9 (ZIP)", "Projekat rs1-v09 nakon vježbi obuhvata tajmer, binding, pipe-ove, listu proizvoda i komponentu kartice. Folder node_modules izostavljen je iz arhive, pa je nakon raspakivanja potrebno pokrenuti komande npm install i npm start.", "istaknuto")])
       + grupa("3. Backend i frontend početnog projekta", [
         k(z + "#pokretanje-s-backendom", "Pokretanje s backendom", "Market Backend iz vježbi 7 (.NET 8, LocalDB) uz frontend početnog projekta, s pokretanjem, prijavom i provjerom zahtjeva.", "istaknuto"),
         k("vjezbe-07/V07-Market-Backend-paket-proizvoda.zip", "Market Backend iz vježbi 7 (ZIP)", "Ista ZIP arhiva kao na vježbama 7. Raspakivanje u folder s kratkom putanjom, npr. C:\\RS1\\V07, i pokretanje profila https."),
