@@ -137,7 +137,8 @@ def v10(p):
         k(p + "V10-forme-i-api-starter.zip", "Starter (ZIP)", "Market Backend iz vježbi 7 (bez izmjena) i Angular projekat rs1-v10 s primjerom kategorija. ZIP se raspakuje u folder s kratkom putanjom (npr. C:\\RS1\\V10). U folderu rs1-v10 izvršavaju se komande npm ci i npx ng serve.", "istaknuto")])
       + grupa("3. Zadaci", [
         k(t, "Postavka zadataka", "Promocije (bez stranog ključa), proizvodi (FK) i narudžba sa stavkama (FormArray). Dodatni zadaci obuhvataju guard, asinhroni validator te uključivanje i isključivanje kategorije.", "istaknuto"),
-        k(z + "#s13", "Kontrolna lista", "Redoslijed koraka za izradu nove CRUD funkcionalnosti u frontendu.")]))
+        k(z + "#s13", "Kontrolna lista", "Redoslijed koraka za izradu nove CRUD funkcionalnosti u frontendu."),
+        k(p + "V10-forme-i-api-rjesenje.zip", "Rješenje zadataka (ZIP)", "Projekat rs1-v10-rjesenje s rješenjima zadataka 1–4 obuhvata promocije, proizvode sa stranim ključem (FK), narudžbu sa stavkama (FormArray), guard, asinhroni validator te uključivanje i isključivanje kategorije. Nakon raspakivanja izvršavaju se komande npm ci i npx ng serve. Market Backend iz startera mora biti pokrenut.")]))
 
 def v09(p):
     z = p + "v09-uvod-u-angular.html"
