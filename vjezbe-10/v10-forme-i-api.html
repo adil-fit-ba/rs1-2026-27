@@ -1,0 +1,1032 @@
+<!doctype html>
+<html lang="bs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RS1 V10 – Angular: forme i API</title>
+<meta name="description" content="RS1 vježbe 10: Angular i Market Backend. Servis za API, HttpClient i fetch, interceptor i token, prijava, reaktivne forme, upsert kategorije, greške s backenda i zadaci.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Raspored: mini-prezentacija od 10 slajdova; jedan slajd na ekranu (strelice), ili svi jedan ispod
+   drugog (način „Čitanje“). Papir je svijetao, svijet i putanje su na tamnoj podlozi kao u NetLogu. */
+:root {
+  --papir: #eef1f4; --list: #ffffff; --tinta: #17212b; --siva: #56636f; --linija: #d3dae1;
+  --narandza: #b9531a; --narandza-meko: #f6dfd0; --margina: #e5a3a3; --svijet: #0b0d10;
+  --za: #345da9; --protiv: #d73229; --neodlucni: #8d8d8d;
+  --f-naslov: "Bitter", "Georgia", "Cambria", serif;
+  --f-tekst: "IBM Plex Sans", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --f-mono: "IBM Plex Mono", "Cascadia Mono", Consolas, "Courier New", monospace;
+  --t-0: 0.83rem; --t-1: 1rem; --t-2: 1.17rem; --t-3: 1.5rem; --t-4: 2.2rem; --t-5: 3.1rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --papir: #10161c; --list: #18212a; --tinta: #e3e9ee; --siva: #9ba8b4; --linija: #2a3540;
+    --narandza: #f0894a; --narandza-meko: #3a2416; --margina: #6b3535; --za: #5b86d6; --protiv: #e5574e; --neodlucni: #9a9a9a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --papir: #10161c; --list: #18212a; --tinta: #e3e9ee; --siva: #9ba8b4; --linija: #2a3540;
+  --narandza: #f0894a; --narandza-meko: #3a2416; --margina: #6b3535; --za: #5b86d6; --protiv: #e5574e; --neodlucni: #9a9a9a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { font-size: 18px; }
+@media (max-width: 600px) { html { font-size: 16px; } }
+body { margin: 0; background: var(--papir); color: var(--tinta); font-family: var(--f-tekst); line-height: 1.55; }
+[hidden] { display: none !important; }
+a { color: var(--narandza); text-underline-offset: 0.15em; }
+:focus-visible { outline: 3px solid var(--narandza); outline-offset: 2px; }
+h1, h2, h3 { font-family: var(--f-naslov); text-wrap: balance; line-height: 1.18; margin: 0; }
+p { margin: 0; }
+code { font-family: var(--f-mono); font-size: 0.9em; }
+p code, li code, td code { background: var(--narandza-meko); padding: 0.05em 0.3em; border-radius: 3px; }
+.okvir { max-width: 1200px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.oznaka { font-family: var(--f-mono); font-size: var(--t-0); letter-spacing: 0.08em; text-transform: uppercase; color: var(--narandza); font-weight: 500; }
+.siva { color: var(--siva); }
+.mala { font-size: var(--t-0); }
+
+/* traka na vrhu */
+.vrh { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--papir); border-bottom: 1px solid var(--linija); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--papir); }
+.vrh .okvir { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding-block: 0.55rem; flex-wrap: wrap; }
+.vrh b { font-family: var(--f-naslov); font-weight: 700; }
+.nacin { display: flex; gap: 0.3rem; }
+button { font: 500 var(--t-0) var(--f-mono); border-radius: 4px; padding: 0.4rem 0.8rem; cursor: pointer;
+  border: 1px solid var(--narandza); background: transparent; color: var(--narandza); }
+button[aria-pressed="true"], button.glavno { background: var(--narandza); color: var(--list); }
+button:disabled { opacity: 0.45; cursor: default; }
+
+/* slajdovi */
+.slajd { padding-block: 2rem 6rem; scroll-margin-top: 3.4rem; }
+main.prezentacija .slajd { display: none; min-height: calc(100svh - 3.2rem); }
+main.prezentacija .slajd.aktivan { display: block; }
+main.citanje .slajd { border-bottom: 1px solid var(--linija); padding-block: 2.5rem; }
+.glava { display: grid; gap: 0.35rem; margin-bottom: 1.4rem; }
+.glava h2 { font-size: var(--t-4); max-width: 30ch; }
+.glava .podnaslov { font-size: var(--t-2); color: var(--siva); max-width: 52rem; }
+.dvije { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; align-items: start; }
+.dvije > * { min-width: 0; }
+@media (max-width: 900px) { .dvije { grid-template-columns: minmax(0, 1fr); } }
+.tekst { display: grid; gap: 1rem; }
+.tekst ul { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.35rem; }
+.panel { background: var(--list); border: 1px solid var(--linija); border-radius: 6px; padding: 1rem; }
+.pitanje { background: var(--narandza-meko); border-radius: 4px; padding: 0.9rem 1rem; }
+.pitanje h3 { font-size: var(--t-1); margin-bottom: 0.25rem; }
+
+/* naslovni slajd */
+.naslovni { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 2.4rem; align-items: center; padding-top: 1rem; }
+.naslovni > * { min-width: 0; }
+.naslovni h1 { font-size: var(--t-5); letter-spacing: -0.01em; margin: 0.4rem 0 0.9rem; }
+.naslovni .teza { font-size: var(--t-3); font-family: var(--f-naslov); line-height: 1.3; }
+.naslovni .uvod { margin-top: 1rem; color: var(--siva); }
+@media (max-width: 900px) { .naslovni { grid-template-columns: minmax(0, 1fr); } }
+
+/* list papira: pravilo za model na papiru */
+.papir {
+  margin: 0; background-color: var(--list); border: 1px solid var(--linija); border-radius: 4px;
+  padding: 1rem 1.2rem 1.2rem 2.4rem; position: relative; line-height: 1.75rem;
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(1.75rem - 1px), var(--linija) calc(1.75rem - 1px), var(--linija) 1.75rem);
+  background-position: 0 2.55rem;
+}
+.papir::before { content: ""; position: absolute; left: 1.5rem; top: 0; bottom: 0; width: 2px; background: var(--margina); }
+.papir figcaption { font-family: var(--f-mono); font-size: var(--t-0); color: var(--siva); letter-spacing: 0.04em; text-transform: uppercase; line-height: 1.75rem; }
+.papir p, .papir li { font-family: var(--f-naslov); font-size: 1.08rem; }
+.papir ul { list-style: none; margin: 0; padding: 0 0 0 1.2rem; }
+.papir li::before { content: "→ "; color: var(--narandza); font-family: var(--f-tekst); }
+.papir b { color: var(--narandza); }
+
+/* kartice (pojava, sastavni dijelovi, koraci) */
+.kartice { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.kartica { background: var(--list); border: 1px solid var(--linija); border-radius: 6px; padding: 1rem; display: grid; gap: 0.6rem; align-content: start; }
+.kartica h3 { font-size: var(--t-2); }
+.kartica svg { width: 100%; height: auto; display: block; }
+.kartica ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.25rem; }
+.kartica .kod-cip { font-family: var(--f-mono); font-size: 0.78rem; color: var(--siva); border-top: 1px dashed var(--linija); padding-top: 0.5rem; }
+.korak-broj { font-family: var(--f-mono); font-weight: 500; color: var(--narandza); }
+
+/* SVG ilustracije: boje iz tokena */
+.il-osa { stroke: var(--siva); stroke-width: 1.5; }
+.il-tekst { fill: var(--siva); font: 13px var(--f-mono); }
+.il-tekst-veci { fill: var(--tinta); font: 600 15px var(--f-tekst); }
+.il-za { fill: var(--za); } .il-protiv { fill: var(--protiv); } .il-neo { fill: var(--neodlucni); }
+.il-prozor { fill: var(--narandza-meko); stroke: var(--narandza); stroke-dasharray: 4 3; }
+.il-strelica { stroke: var(--narandza); stroke-width: 2.5; fill: none; }
+.il-vrh { fill: var(--narandza); }
+.il-domet { fill: none; stroke: var(--narandza); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.il-svijet { fill: var(--svijet); }
+.il-kuca { fill: #eded2f; }
+.il-precrtano { stroke: var(--protiv); stroke-width: 3; }
+.il-oblak { fill: var(--list); stroke: var(--siva); stroke-width: 1.2; }
+
+/* kalkulator jednog susreta */
+.kalk { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1.5rem; }
+.kalk > * { min-width: 0; }
+@media (max-width: 900px) { .kalk { grid-template-columns: minmax(0, 1fr); } }
+.klizaci { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem 1.2rem; }
+@media (max-width: 520px) { .klizaci { grid-template-columns: minmax(0, 1fr); } }
+.klizac { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.klizac label { font-family: var(--f-mono); font-size: var(--t-0); }
+.klizac output { font-family: var(--f-mono); font-size: var(--t-0); font-variant-numeric: tabular-nums; }
+.klizac input { grid-column: 1 / -1; width: 100%; accent-color: var(--narandza); }
+.racun { font-family: var(--f-mono); font-size: 0.86rem; line-height: 1.7; background: var(--papir); border-radius: 4px; padding: 0.7rem 0.9rem; overflow-x: auto; white-space: pre; }
+.racun .da { color: var(--za); font-weight: 600; } .racun .ne { color: var(--protiv); font-weight: 600; }
+.dugmad { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+
+/* putanje stava */
+.putanje-okvir { background: var(--svijet); border-radius: 6px; padding: 0.6rem; }
+canvas.putanje { width: 100%; aspect-ratio: 2 / 1; display: block; }
+.izbor { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.6rem; }
+.izbor button { border-color: var(--linija); color: var(--siva); }
+.izbor button[aria-pressed="true"] { border-color: var(--narandza); color: var(--list); background: var(--narandza); }
+.legenda { display: flex; gap: 1rem; flex-wrap: wrap; font-size: var(--t-0); color: var(--siva); margin-top: 0.4rem; }
+.legenda i { display: inline-block; width: 0.8em; height: 0.8em; border-radius: 50%; margin-right: 0.35em; vertical-align: -0.05em; }
+.potpis { font-size: var(--t-0); color: var(--siva); margin-top: 0.4rem; }
+.potpis b { color: var(--tinta); font-weight: 600; }
+
+/* grafikoni iz mjerenja */
+svg.grafik { width: 100%; height: auto; display: block; overflow: visible; }
+.g-mreza { stroke: var(--linija); stroke-width: 1; } .g-os { stroke: var(--siva); stroke-width: 1; }
+.g-oznaka { fill: var(--siva); font: 12px var(--f-mono); } .g-naslov-x { fill: var(--siva); font: 12px var(--f-tekst); }
+.g-vrijednost { fill: var(--tinta); font: 500 12px var(--f-mono); }
+.g-raspon { stroke: var(--narandza); stroke-width: 3; stroke-linecap: round; opacity: 0.35; }
+.g-tacka { fill: var(--narandza); }
+.g-ref { stroke: var(--siva); stroke-width: 1.2; stroke-dasharray: 4 4; }
+.g-ref-tekst { fill: var(--siva); font: italic 12px var(--f-tekst); }
+
+/* kod */
+.kodovi { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; }
+.kodovi > * { min-width: 0; }
+@media (max-width: 900px) { .kodovi { grid-template-columns: minmax(0, 1fr); } }
+.kod { background: var(--list); border: 1px solid var(--linija); border-radius: 6px; overflow: hidden; }
+.kod .jezik { font-family: var(--f-mono); font-size: var(--t-0); padding: 0.4rem 0.8rem; border-bottom: 1px solid var(--linija); color: var(--siva); }
+.kod pre { margin: 0; padding: 0.8rem; overflow-x: auto; }
+.kod code { font-size: 14px; line-height: 1.55; white-space: pre; }
+.kod .kom { color: var(--siva); font-style: italic; }
+.kod mark { background: var(--narandza-meko); color: inherit; border-radius: 2px; padding: 0 0.15em; }
+.kod mark b { color: var(--narandza); font-family: var(--f-tekst); }
+.oblacici { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; margin-top: 1rem; }
+.oblacici div { border-left: 3px solid var(--narandza); padding-left: 0.8rem; }
+.oblacici b.br { font-family: var(--f-mono); color: var(--narandza); margin-right: 0.3rem; }
+
+/* probaj */
+.veze { display: grid; gap: 0.7rem; }
+.veze a { display: block; text-decoration: none; background: var(--list); border: 1px solid var(--linija); border-radius: 6px; padding: 0.8rem 1rem; color: var(--tinta); }
+.veze a:hover { border-color: var(--narandza); }
+.veze a b { color: var(--narandza); }
+.veze a span { display: block; color: var(--siva); font-size: var(--t-0); }
+.literatura { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.35rem; font-size: 0.92rem; }
+
+/* donja navigacija */
+.navigacija { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; background: var(--papir); border-top: 1px solid var(--linija);
+  padding-bottom: env(safe-area-inset-bottom, 0px); }
+.navigacija .okvir { display: flex; align-items: center; gap: 0.8rem; padding-block: 0.5rem; }
+.navigacija .naslov-slajda { flex: 1; min-width: 0; font-size: var(--t-0); color: var(--siva); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.navigacija .broj { font-family: var(--f-mono); font-size: var(--t-0); font-variant-numeric: tabular-nums; }
+.napredak { position: absolute; top: -1px; left: 0; height: 2px; background: var(--narandza); transition: width 0.25s; }
+main.citanje ~ .navigacija { display: none; }
+@media (prefers-reduced-motion: reduce) { .napredak { transition: none; } }
+
+</style>
+<style>
+/* V06/V10 mini: pregled koda, birači, scenariji */
+:root { --novo: #2f7d4f; --novo-meko: #dcefe3; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --novo: #5cbf86; --novo-meko: #173024; } }
+:root[data-theme="dark"] { --novo: #5cbf86; --novo-meko: #173024; }
+.okvir.siroko { max-width: 1500px; padding-left: max(16px, 4vw); padding-right: max(16px, 4vw); }
+.radni { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr); gap: 1.3rem; align-items: start; }
+.radni > * { min-width: 0; }
+@media (max-width: 980px) { .radni { grid-template-columns: minmax(0, 1fr); } }
+.birac { display: grid; gap: 0.35rem; }
+.birac button { text-align: left; border-color: var(--linija); color: var(--tinta); font-size: 0.82rem; line-height: 1.35; display: grid; gap: 0.1rem; }
+.birac button small { color: var(--siva); font-size: 0.74rem; }
+.birac button[aria-pressed="true"] { border-color: var(--narandza); background: var(--narandza); color: var(--list); }
+.birac button[aria-pressed="true"] small { color: var(--list); }
+.birac .grupa { font: 600 var(--t-0) var(--f-tekst); color: var(--siva); margin-top: 0.5rem; }
+.st { display: inline-block; font: 600 0.7rem/1 var(--f-mono); padding: 0.18rem 0.35rem; border-radius: 3px; border: 1px solid; margin-right: 0.35rem; }
+.st.s2 { color: var(--novo); background: var(--novo-meko); }
+.st.s4 { color: var(--narandza); background: var(--narandza-meko); }
+.objasnjenje { background: var(--list); border-left: 4px solid var(--narandza); border-radius: 4px; padding: 0.6rem 0.85rem; margin: 0.4rem 0 0.6rem; min-height: 3em; }
+.objasnjenje b { color: var(--narandza); }
+.pregled .kod pre { max-height: 27rem; overflow: auto; }
+.pregled .kod code { font-size: 12.5px; }
+.pregled .kod code span.l { display: block; padding-left: 0.4rem; margin-left: -0.4rem; border-left: 3px solid transparent; min-height: 1.55em; }
+.pregled .kod code span.l.p { background: var(--narandza-meko); border-left-color: var(--narandza); }
+.tabovi { display: flex; gap: 0.3rem; margin-bottom: 0.35rem; flex-wrap: wrap; }
+.tabovi button { font-size: 0.7rem; padding: 0.15rem 0.55rem; }
+.dva-koda { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.6rem; }
+.dva-koda > * { min-width: 0; }
+@media (max-width: 760px) { .dva-koda { grid-template-columns: minmax(0, 1fr); } }
+.dva-koda .kod pre { max-height: 15rem; overflow: auto; }
+.dva-koda .kod code { font-size: 12px; }
+.kod { position: relative; }
+.kod .jezik { padding-right: 6.5rem; overflow-wrap: anywhere; }
+.kopiraj { position: absolute; top: 0.28rem; right: 0.4rem; z-index: 2; font: 600 0.72rem/1.2 var(--f-tekst); padding: 0.18rem 0.55rem;
+  border: 1px solid var(--linija); border-radius: 4px; background: var(--list); color: var(--siva); cursor: pointer; }
+.kopiraj:hover, .kopiraj:focus-visible { border-color: var(--narandza); color: var(--narandza); }
+.kopiraj.ok { border-color: var(--za); color: var(--za); }
+@media print { .kopiraj { display: none; } }
+.tabela-okvir { overflow-x: auto; }
+table.t { border-collapse: collapse; width: 100%; font-size: 0.84rem; background: var(--list); }
+table.t th, table.t td { border-bottom: 1px solid var(--linija); padding: 0.38rem 0.5rem; text-align: left; vertical-align: top; }
+table.t th { font-weight: 600; color: var(--siva); font-size: 0.76rem; }
+table.t td code { overflow-wrap: anywhere; }
+table.t tr.klik { cursor: pointer; }
+table.t tr.klik:hover td { background: var(--papir); }
+table.t tr.vidi td { background: var(--narandza-meko); }
+table.t td.br { font-family: var(--f-mono); white-space: nowrap; }
+.izmjereno { font-family: var(--f-mono); font-size: var(--t-0); color: var(--siva); border-left: 3px solid var(--novo); padding-left: 0.6rem; }
+.izmjereno b { color: var(--tinta); }
+/* Solution Explorer */
+.radnja { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 2fr); gap: 0.9rem; align-items: start; }
+.radnja > * { min-width: 0; }
+@media (max-width: 760px) { .radnja { grid-template-columns: minmax(0, 1fr); } .explorer { max-height: 20rem; } }
+.explorer { background: var(--list); border: 1px solid var(--linija); border-radius: 6px; font: 0.76rem/1.5 var(--f-mono); max-height: 36rem; overflow: auto; }
+.explorer .ex-vrh { padding: 0.35rem 0.6rem; border-bottom: 1px solid var(--linija); color: var(--siva); font-size: var(--t-0); position: sticky; top: 0; background: var(--list); z-index: 1; }
+.explorer ul { list-style: none; margin: 0; padding: 0 0 0 0.85rem; }
+.explorer > ul { padding: 0.3rem 0.3rem 0.5rem; }
+.explorer li > .red { display: flex; align-items: center; gap: 0.3rem; padding: 0.04rem 0.3rem; border-radius: 3px; cursor: pointer; white-space: nowrap; }
+.explorer li > .red:hover { background: var(--papir); }
+.explorer li > .red.izabran { background: var(--narandza); color: var(--list); }
+.explorer .ikona { width: 1em; text-align: center; color: var(--siva); flex: none; }
+.explorer .red.izabran .ikona { color: var(--list); }
+.explorer .proj > .red { font-weight: 600; }
+.explorer .zatvoren > ul { display: none; }
+.opis-fajla { font-size: var(--t-0); color: var(--siva); margin-bottom: 0.35rem; min-height: 1.4em; }
+/* kontrolna lista */
+.lista { display: grid; gap: 0.4rem; }
+.lista label { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.6rem; align-items: start; background: var(--list); border: 1px solid var(--linija);
+  border-radius: 6px; padding: 0.5rem 0.75rem; cursor: pointer; }
+.lista input { accent-color: var(--narandza); width: 1.1rem; height: 1.1rem; margin-top: 0.2rem; }
+.lista label:has(input:checked) { border-color: var(--novo); }
+.lista label:has(input:checked) span { color: var(--siva); }
+.lista small { display: block; color: var(--siva); font-size: var(--t-0); }
+.koraci-ol { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.45rem; }
+.glava h2, .glava .podnaslov { overflow-wrap: anywhere; }
+.kartica code, .kartica li, .tekst code, .objasnjenje code { overflow-wrap: anywhere; }
+</style>
+<style>
+/* V10: tok zahtjeva kroz interceptor, živi primjer bindinga, viši blokovi koda */
+.tok { display: flex; align-items: stretch; gap: 0.4rem; flex-wrap: wrap; margin: 0 0 1rem; }
+.tok .cvor { background: var(--list); border: 1px solid var(--linija); border-radius: 6px; padding: 0.45rem 0.7rem; font: 600 0.82rem/1.3 var(--f-tekst); display: grid; min-width: 8.5rem; }
+.tok .cvor small { font: 400 0.74rem/1.3 var(--f-mono); color: var(--siva); }
+.tok .cvor[data-c="i"] { border-color: var(--narandza); background: var(--narandza-meko); }
+.tok .cvor[data-c="a"] { border-color: var(--novo); }
+.tok .cvor.greska { border-color: var(--narandza); }
+.tok .str { align-self: center; color: var(--siva); font-weight: 600; }
+.dva-koda.visoko .kod pre, .dva-koda.visoko .pregled .kod pre { max-height: 30rem; }
+.demo { background: var(--list); border: 1px dashed var(--narandza); border-radius: 6px; padding: 0.7rem 0.85rem; display: grid; gap: 0.55rem; margin-top: 0.4rem; }
+.demo-naslov { font: 600 var(--t-0) var(--f-tekst); color: var(--siva); }
+.demo-red { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; align-items: center; }
+.demo-red input { font: inherit; padding: 0.3rem 0.45rem; margin-left: 0.4rem; border: 1px solid var(--linija); border-radius: 4px; background: var(--papir); color: var(--tinta); }
+.demo-red button { font-size: 0.78rem; }
+.demo-log { margin: 0; padding-left: 1.2rem; font-size: 0.8rem; display: grid; gap: 0.2rem; min-height: 4.5em; }
+.demo-log li:first-child { color: var(--narandza); }
+.veze.siroke { margin-top: 1rem; }
+#s5 .kod code { font-size: 12px; }
+#s5 .kod code span.l { display: block; padding-left: 0.4rem; margin-left: -0.4rem; border-left: 3px solid transparent; min-height: 1.55em; }
+#s5 .kod code span.l.p { background: var(--narandza-meko); border-left-color: var(--narandza); }
+</style>
+</head>
+<body>
+
+<header class="vrh">
+  <div class="okvir">
+    <span><span class="oznaka">RS1 · Vježbe 10</span> &nbsp;<b>Angular: forme i API</b></span>
+    <div class="nacin" role="group" aria-label="Način prikaza">
+      <button type="button" id="nacin-prezentacija" aria-pressed="true">Prezentacija</button>
+      <button type="button" id="nacin-citanje" aria-pressed="false">Čitanje</button>
+    </div>
+  </div>
+</header>
+
+<main class="prezentacija" id="slajdovi">
+
+<!-- 1 ============================================================ -->
+<section class="slajd" id="s1" data-naslov="Forme i API">
+  <div class="okvir naslovni">
+    <div>
+      <span class="oznaka">Razvoj softvera I · Vježbe 10 · Angular i Market Backend</span>
+      <h1>Angular: servis za API, prijava, interceptor i reaktivne forme</h1>
+      <p class="teza">Backend je već pripremljen. Na času se razvija samo frontend za čitanje, upis, izmjenu i brisanje podataka putem Market API-ja.</p>
+      <p class="uvod">Starter sadrži Market Backend iz vježbi 7 (bez izmjena) i Angular projekat <code>rs1-v10</code>.
+        Projekat sadrži jedno cjelovito rješenje za kategorije proizvoda (lista, dodavanje, uređivanje, brisanje i prikaz grešaka s backenda).
+        Zadaci slijede isti obrazac. Prvi je bez stranog ključa (FK), drugi uključuje strani ključ, a treći stavke (master–child).</p>
+      <p class="uvod">Sav kod na slajdovima preuzet je iz startera, a svi odgovori API-ja snimljeni su na Market Backendu iz vježbi 7.</p>
+    </div>
+    <div class="kartice">
+      <div class="kartica"><h3><span class="korak-broj">environments</span></h3><p>Adresa API-ja na jednom mjestu.</p><div class="kod-cip">apiUrl: https://localhost:7100</div></div>
+      <div class="kartica"><h3><span class="korak-broj">api-services</span></h3><p>Servisi i modeli za <code>/ProductCategories</code> i <code>/Products</code>.</p><div class="kod-cip">HttpClient, HttpParams</div></div>
+      <div class="kartica"><h3><span class="korak-broj">core</span></h3><p><code>AuthService</code>, <code>authInterceptor</code> i pomoćne funkcije za obradu grešaka.</p><div class="kod-cip">localStorage, Bearer token</div></div>
+      <div class="kartica"><h3><span class="korak-broj">auth/login</span></h3><p>Reaktivna forma za prijavu.</p><div class="kod-cip">/auth/login</div></div>
+      <div class="kartica"><h3><span class="korak-broj">admin: kategorije</span></h3><p>Cjelovito rješenje obuhvata listu i upsert formu.</p><div class="kod-cip">/admin/product-categories</div></div>
+      <div class="kartica"><h3><span class="korak-broj">admin: proizvodi</span></h3><p>Lista je iz vježbi 9. Forme se izrađuju u zadatku 2.</p><div class="kod-cip">/admin/products</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 ============================================================ -->
+<section class="slajd" id="s2" data-naslov="Pokretanje">
+  <div class="okvir">
+    <div class="glava">
+      <span class="oznaka">Pokretanje</span>
+      <h2>Dva procesa na portovima 7100 (backend) i 4200 (frontend)</h2>
+      <p class="podnaslov">Pri prvom pokretanju backend kreira bazu podataka i upisuje demonstracijske podatke. Frontend radi samo dok je aktivna komanda <code>ng serve</code>.</p>
+    </div>
+    <div class="dvije">
+      <div class="tekst">
+        <ol class="koraci-ol">
+          <li>ZIP se raspakuje u folder s kratkom putanjom, npr. <code>C:\RS1\V10</code>, izvan foldera Downloads i OneDrive.</li>
+          <li>Za pokretanje backenda u Visual Studiju otvara se rješenje <code>Market.Backend\Market.Backend.sln</code>, kao startup projekat bira se <code>Market.API</code>, a kao profil <code>https</code>. Backend se može pokrenuti i komandom iz prvog bloka.</li>
+          <li>Za pokretanje frontenda u folderu <code>rs1-v10</code> izvršavaju se komande iz drugog bloka. Zatim se u web pregledniku otvara <code>http://localhost:4200</code>.</li>
+          <li>Za prijavu na demonstracijski račun koriste se <code>admin@market.local</code> i lozinka iz README-a backenda.</li>
+        </ol>
+        <div class="kod"><div class="jezik">PowerShell · folder Market.Backend</div><pre><code>dotnet dev-certs https --trust
+dotnet run --project Market.API --launch-profile https</code></pre></div>
+        <div class="kod"><div class="jezik">PowerShell · folder rs1-v10</div><pre><code>npm ci
+npx ng serve</code></pre></div>
+        <p class="siva mala">Frontend mora raditi na <code>http://localhost:4200</code> jer CORS na backendu dopušta samo taj origin. Na drugom portu web preglednik blokira pristup odgovorima.</p>
+      </div>
+      <div class="tekst">
+        <div class="kod"><div class="jezik">Zahtjev iz Angulara (javna lista)</div><pre><code id="lista-zahtjev"></code></pre></div>
+        <div class="kod"><div class="jezik">Odgovor 200 · PageResult</div><pre><code id="lista-odgovor"></code></pre></div>
+        <p>Zaglavlje <code>Access-Control-Allow-Origin: <span id="lista-cors"></span></code> omogućava web pregledniku da proslijedi odgovor Angular aplikaciji.
+          Isti zahtjev iz Swaggera ili curl-a uspijeva i bez tog zaglavlja jer se CORS u tim slučajevima ne provjerava.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 ============================================================ -->
+<section class="slajd" id="s3" data-naslov="Struktura projekta">
+  <div class="okvir siroko">
+    <div class="glava">
+      <span class="oznaka">Struktura</span>
+      <h2>Organizacija projekta rs1-v10</h2>
+      <p class="podnaslov">Odabirom fajla desno se prikazuje njegov sadržaj iz startera, s označenim redovima.</p>
+    </div>
+    <div class="radni">
+      <div><div class="birac" id="str-birac"></div><div class="objasnjenje" id="str-opis"></div></div>
+      <div class="pregled" id="pregled-str"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 ============================================================ -->
+<section class="slajd" id="s4" data-naslov="Data binding">
+  <div class="okvir siroko">
+    <div class="glava">
+      <span class="oznaka">Data binding</span>
+      <h2>Četiri načina povezivanja komponente i templatea</h2>
+      <p class="podnaslov">Two-way binding <code>[(…)]</code> objedinjuje property binding i event binding u jednom zapisu. Odabirom reda prikazuje se odgovarajući primjer.</p>
+    </div>
+    <div class="radni">
+      <div>
+        <div class="tabela-okvir"><table class="t" id="binding"><thead><tr><th>Sintaksa</th><th>Smjer</th><th>Primjer iz startera</th></tr></thead><tbody></tbody></table></div>
+        <div class="objasnjenje" id="binding-opis"></div>
+        <div class="demo" id="demo">
+          <div class="demo-naslov">Interaktivni primjer s <code>&lt;input [(ngModel)]="pretraga"&gt;</code></div>
+          <div class="demo-red">
+            <label>Polje u templateu <input id="dv-input" autocomplete="off" placeholder="kucajte…"></label>
+            <span>Svojstvo komponente: <code id="dv-model"></code></span>
+          </div>
+          <div class="demo-red">
+            <button type="button" id="dv-postavi">U kodu: pretraga = 'dell'</button>
+            <button type="button" id="dv-obrisi">U kodu: pretraga = ''</button>
+          </div>
+          <ol class="demo-log" id="dv-log"></ol>
+        </div>
+      </div>
+      <div>
+        <div class="kod"><div class="jezik">Prošireni zapis za [(ngModel)]</div><pre><code>&lt;input [(ngModel)]="pretraga" /&gt;
+
+&lt;!-- isto kao: --&gt;
+&lt;input [ngModel]="pretraga" (ngModelChange)="pretraga = $event" /&gt;</code></pre></div>
+        <div class="pregled" id="pregled-binding"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 ============================================================ -->
+<section class="slajd" id="s5" data-naslov="HttpClient i fetch">
+  <div class="okvir siroko">
+    <div class="glava">
+      <span class="oznaka">HttpClient i fetch</span>
+      <h2>Dva načina slanja istog zahtjeva</h2>
+      <p class="podnaslov"><code>fetch</code> je ugrađen u web preglednik, a <code>HttpClient</code> je Angularov servis. Odabirom reda označavaju se odgovarajuće linije u oba primjera koda.</p>
+    </div>
+    <div class="radni">
+      <div>
+        <div class="tabela-okvir"><table class="t" id="fetch"><thead><tr><th></th><th>fetch</th><th>HttpClient</th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <div class="dva-koda visoko">
+        <div class="kod"><div class="jezik">fetch (JavaScript, bez Angulara)</div><pre><code id="kod-fetch"></code></pre></div>
+        <div class="kod"><div class="jezik">HttpClient (servis i komponenta iz startera)</div><pre><code id="kod-http"></code></pre></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 ============================================================ -->
+<section class="slajd" id="s6" data-naslov="Interceptor">
+  <div class="okvir siroko">
+    <div class="glava">
+      <span class="oznaka">Interceptor</span>
+      <h2>Svaki zahtjev prolazi kroz authInterceptor</h2>
+      <p class="podnaslov">Isti zahtjev <code>POST /ProductCategories</code> poslan je tri puta, svaki put u drugom scenariju prijave. Odabrani scenarij može se pratiti putem F12 → Network.</p>
+    </div>
+    <div class="tok" id="tok">
+      <div class="cvor" data-c="k">Komponenta<small>upsert.snimi()</small></div><span class="str">→</span>
+      <div class="cvor" data-c="s">Servis<small>api.create()</small></div><span class="str">→</span>
+      <div class="cvor" data-c="h">HttpClient<small>Observable</small></div><span class="str">→</span>
+      <div class="cvor" data-c="i">authInterceptor<small id="tok-i">req.clone()</small></div><span class="str">→</span>
+      <div class="cvor" data-c="a">Market API<small id="tok-a">status</small></div>
+    </div>
+    <div class="radni">
+      <div>
+        <div class="birac" id="int-birac"></div>
+        <div class="objasnjenje" id="int-opis"></div>
+        <div class="dva-koda" id="int-http"></div>
+      </div>
+      <div class="pregled" id="pregled-int"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 ============================================================ -->
+<section class="slajd" id="s7" data-naslov="Servis za API">
+  <div class="okvir siroko">
+    <div class="glava">
+      <span class="oznaka">Servis</span>
+      <h2>ProductCategoriesApiService ima po jednu metodu za svaki endpoint</h2>
+      <p class="podnaslov">Komponenta poziva samo metode servisa. Adresa, HTTP metoda i parametri definisani su u servisu. Odabirom metode prikazuje se njen primjer.</p>
+    </div>
+    <div class="radni">
+      <div>
+        <div class="birac" id="srv-birac"></div>
+        <div class="objasnjenje" id="srv-opis"></div>
+        <div class="dva-koda" id="srv-http"></div>
+      </div>
+      <div class="pregled" id="pregled-srv"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 ============================================================ -->
+<section class="slajd" id="s8" data-naslov="Prijava">
+  <div class="okvir siroko">
+    <div class="glava">
+      <span class="oznaka">Prijava</span>
+      <h2>Forma za prijavu, AuthService i token u localStorage</h2>
+      <p class="podnaslov">Odabirom koraka lijevo se prikazuju zahtjev i odgovor, a desno kod koji šalje zahtjev i obrađuje odgovor.</p>
+    </div>
+    <div class="radni">
+      <div>
+        <div class="birac" id="log-birac"></div>
+        <div class="objasnjenje" id="log-opis"></div>
+        <div class="dva-koda" id="log-http"></div>
+      </div>
+      <div class="pregled" id="pregled-log"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 ============================================================ -->
+<section class="slajd" id="s9" data-naslov="Reactive Forms">
+  <div class="okvir siroko">
+    <div class="glava">
+      <span class="oznaka">Forme</span>
+      <h2>Reaktivne forme i template-driven forme</h2>
+      <p class="podnaslov">Za pretragu proizvoda koristi se template-driven forma (<code>ngModel</code>), a za prijavu i kategorije koriste se reaktivne forme (<code>FormGroup</code>). Odabirom reda prikazuju se primjeri iz startera.</p>
+    </div>
+    <div class="radni">
+      <div>
+        <div class="tabela-okvir"><table class="t" id="forme"><thead><tr><th></th><th>Template-driven</th><th>Reactive</th></tr></thead><tbody></tbody></table></div>
+        <div class="objasnjenje" id="forme-opis"></div>
+      </div>
+      <div class="dva-koda visoko">
+        <div class="pregled" id="pregled-td"></div>
+        <div class="pregled" id="pregled-rf"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 ============================================================ -->
+<section class="slajd" id="s10" data-naslov="Upsert kategorije">
+  <div class="okvir siroko">
+    <div class="glava">
+      <span class="oznaka">Primjer s cjelovitim rješenjem</span>
+      <h2>Jedna komponenta za dodavanje i uređivanje kategorije</h2>
+      <p class="podnaslov">Za dodavanje se koristi ruta <code>/add</code> (<code>POST</code>), a za uređivanje ruta <code>/:id/edit</code> (<code>GET</code> pa <code>PUT</code>). Odabirom koraka prikazuje se odgovarajući primjer.</p>
+    </div>
+    <div class="radni">
+      <div>
+        <div class="birac" id="ups-birac"></div>
+        <div class="objasnjenje" id="ups-opis"></div>
+        <div class="dva-koda" id="ups-http"></div>
+      </div>
+      <div class="pregled" id="pregled-ups"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 ============================================================ -->
+<section class="slajd" id="s11" data-naslov="Greške s backenda">
+  <div class="okvir siroko">
+    <div class="glava">
+      <span class="oznaka">Greške · snimljeni odgovori</span>
+      <h2>Obrada statusa grešaka u frontendu</h2>
+      <p class="podnaslov">Backend vraća <code>ErrorDto</code> s poljima <code>code</code> i <code>message</code>. Pri greškama validacije odgovor sadrži i niz <code>errors[]</code> s greškama po poljima. Odabirom odgovora prikazuje se njegova obrada.</p>
+    </div>
+    <div class="radni">
+      <div>
+        <div class="birac" id="gr-birac"></div>
+        <div class="objasnjenje" id="gr-opis"></div>
+        <div class="dva-koda" id="gr-http"></div>
+      </div>
+      <div class="pregled" id="pregled-gr"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 ============================================================ -->
+<section class="slajd" id="s12" data-naslov="Zadaci">
+  <div class="okvir">
+    <div class="glava">
+      <span class="oznaka">Zadaci</span>
+      <h2>Isti obrazac za tri vrste podataka</h2>
+      <p class="podnaslov">Zadataka ima više nego što se može uraditi na jednom času. Rješavaju se redom, koliko vrijeme dopušta. Detaljna postavka dostupna je na posebnoj stranici.</p>
+    </div>
+    <div class="kartice">
+      <div class="kartica"><h3><span class="korak-broj">1</span> Promocije (bez FK)</h3>
+        <p>Lista, upsert forma i brisanje za endpoint <code>/Promotions</code>.</p>
+        <ul><li>Nova polja za URL, datum (<code>datetime-local</code>), broj i checkbox</li><li>Validator cijele forme provjerava je li kraj nakon početka</li></ul>
+        <div class="kod-cip">/admin/promotions</div></div>
+      <div class="kartica"><h3><span class="korak-broj">2</span> Proizvodi (FK)</h3>
+        <p>Dodavanje i uređivanje proizvoda u komponentama <code>products-add</code> i <code>products-edit</code>.</p>
+        <ul><li>Novi element <code>&lt;select&gt;</code> s kategorijama iz odgovora na <code>GET /ProductCategories</code></li><li><code>[ngValue]</code> za brojčanu vrijednost <code>categoryId</code></li></ul>
+        <div class="kod-cip">/admin/products/add, /admin/products/:id/edit</div></div>
+      <div class="kartica"><h3><span class="korak-broj">3</span> Narudžba sa stavkama</h3>
+        <p>Nova narudžba šalje se putem <code>POST /Orders</code> kao roditeljski zapis sa stavkama u jednom zahtjevu.</p>
+        <ul><li>Uvođenje <code>FormArray</code> za dodavanje i uklanjanje stavki</li><li>Proizvod (FK) u stavci, iznos stavke, ukupan iznos i greška vezana za zalihe (409)</li></ul>
+        <div class="kod-cip">/client/orders/new</div></div>
+      <div class="kartica"><h3><span class="korak-broj">4</span> Dodatno</h3>
+        <ul><li>Guard <code>canActivate</code> dopušta pristup administraciji samo nakon prijave</li><li>Asinhroni validator naziva proizvoda (<code>GET /Products/name-available</code>)</li><li>Uključivanje i isključivanje kategorije (<code>PUT …/enable</code>, <code>…/disable</code>)</li></ul>
+        <div class="kod-cip">CanActivateFn, AsyncValidatorFn</div></div>
+    </div>
+    <div class="veze siroke">
+      <a href="v10-zadaci.html"><b>Postavka zadataka</b><span>Endpointi, polja, pravila validacije i očekivani izgled.</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- 13 ============================================================ -->
+<section class="slajd" id="s13" data-naslov="Kontrolna lista">
+  <div class="okvir">
+    <div class="glava">
+      <span class="oznaka">Kontrolna lista</span>
+      <h2>Nova CRUD funkcionalnost u frontendu</h2>
+      <p class="podnaslov">Redoslijed koraka za svaki novi entitet. Označene stavke čuvaju se u ovom web pregledniku.</p>
+    </div>
+    <div class="dvije">
+      <div class="lista" id="lista"></div>
+      <div class="tekst">
+        <div class="pitanje"><h3>Prije pisanja forme</h3><p>U Swaggeru treba provjeriti tijelo zahtjeva, odgovor i pravila validacije za endpoint. Isti nazivi polja koriste se u modelu, formi i u <code>formControlName</code>.</p></div>
+        <div class="pitanje"><h3>Grana i commit</h3><p>Svaki se zadatak radi na posebnoj grani, npr. <code>git switch -c v10-promocije</code>. Nakon svakog koraka pravi se commit.</p></div>
+        <div class="veze">
+          <a href="V10-forme-i-api-starter.zip"><b>Starter (ZIP)</b><span>Market Backend iz vježbi 7 i Angular projekat rs1-v10.</span></a>
+          <a href="v10-zadaci.html"><b>Postavka zadataka</b><span>Zadaci 1–4.</span></a>
+          <a href="../index.html"><b>Svi materijali s vježbi</b><span>adil-fit-ba.github.io/rs1-2026-27</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<nav class="navigacija" aria-label="Slajdovi">
+  <div class="napredak" id="napredak"></div>
+  <div class="okvir">
+    <button type="button" id="nazad" aria-label="Prethodni slajd">←</button>
+    <span class="naslov-slajda" id="naslov-slajda"></span>
+    <span class="broj" id="broj"></span>
+    <button type="button" id="naprijed" aria-label="Sljedeći slajd">→</button>
+  </div>
+</nav>
+
+<script>window.MINI = {"fajlovi":{"environments/environment.ts":"// Adresa Web API-ja (Market Backend iz vježbi 7). Servisi je čitaju odavde.\nexport const environment = {\n  apiUrl: 'https://localhost:7100',\n};","app/app-module.ts":"import { NgModule, provideBrowserGlobalErrorListeners, provideZoneChangeDetection } from '@angular/core';\nimport { BrowserModule } from '@angular/platform-browser';\nimport { provideHttpClient, withInterceptors } from '@angular/common/http';\n\nimport { AppRoutingModule } from './app-routing-module';\nimport { App } from './app';\nimport { SharedModule } from './modules/shared/shared-module';\nimport { authInterceptor } from './core/interceptors/auth-interceptor';\n\n@NgModule({\n  declarations: [\n    App\n  ],\n  imports: [\n    BrowserModule,\n    AppRoutingModule,\n    SharedModule\n  ],\n  providers: [\n    provideBrowserGlobalErrorListeners(),\n    provideZoneChangeDetection({ eventCoalescing: true }),\n    // HttpClient za cijelu aplikaciju; svaki zahtjev prolazi kroz authInterceptor\n    provideHttpClient(withInterceptors([authInterceptor])),\n  ],\n  bootstrap: [App]\n})\nexport class AppModule { }","app/app-routing-module.ts":"import { NgModule } from '@angular/core';\nimport { RouterModule, Routes } from '@angular/router';\nimport { NotFound } from './modules/shared/not-found/not-found';\n\n// Moduli se učitavaju tek kada korisnik otvori njihovu rutu (lazy loading).\nconst routes: Routes = [\n  { path: '', redirectTo: 'admin', pathMatch: 'full' },\n  { path: 'public', loadChildren: () => import('./modules/public/public-module').then((m) => m.PublicModule) },\n  { path: 'client', loadChildren: () => import('./modules/client/client-module').then((m) => m.ClientModule) },\n  { path: 'auth', loadChildren: () => import('./modules/auth/auth-module').then((m) => m.AuthModule) },\n  { path: 'admin', loadChildren: () => import('./modules/admin/admin-module').then((m) => m.AdminModule) },\n  { path: '**', component: NotFound }, // mora biti posljednja\n];\n\n@NgModule({\n  imports: [RouterModule.forRoot(routes)],\n  exports: [RouterModule]\n})\nexport class AppRoutingModule { }","app/app.ts":"import { Component, inject, signal } from '@angular/core';\nimport { Router } from '@angular/router';\nimport { AuthService } from './core/services/auth.service';\n\n@Component({\n  selector: 'app-root',\n  templateUrl: './app.html',\n  standalone: false,\n  styleUrl: './app.scss'\n})\nexport class App {\n  protected readonly title = signal('RS1 – vježbe 10: forme i API');\n  protected readonly auth = inject(AuthService);\n  private router = inject(Router);\n\n  odjava(): void {\n    this.auth.odjava();\n    this.router.navigate(['/auth/login']);\n  }\n}","app/app.html":"<header class=\"zaglavlje\">\n  <h1>{{ title() }}</h1>\n  <nav>\n    <a routerLink=\"/admin/product-categories\" routerLinkActive=\"aktivan\">Kategorije</a>\n    <a routerLink=\"/admin/products\" routerLinkActive=\"aktivan\">Proizvodi</a>\n    @if (auth.prijavljen) {\n      <button type=\"button\" (click)=\"odjava()\">Odjava</button>\n    } @else {\n      <a routerLink=\"/auth/login\" routerLinkActive=\"aktivan\">Prijava</a>\n    }\n  </nav>\n</header>\n\n<main>\n  <router-outlet></router-outlet>\n</main>","app/core/models/page-result.ts":"// Odgovor liste s pagingom (isti oblik za sve liste u Market Backendu)\nexport interface PageResult<T> {\n  items: T[];\n  pageSize: number;\n  currentPage: number;\n  totalItems: number;\n  totalPages: number;\n}","app/core/models/api-error.ts":"import { HttpErrorResponse } from '@angular/common/http';\nimport { AbstractControl, FormGroup } from '@angular/forms';\n\n// Tijelo greške koje vraća Market Backend (ErrorDto)\nexport interface ApiErrorDto {\n  code: string;\n  message: string;\n  errors?: { field: string; message: string }[] | null;\n}\n\n// Poruka za korisnika iz bilo koje greške HttpClienta\nexport function porukaGreske(err: HttpErrorResponse): string {\n  if (err.status === 0) {\n    return 'API nije dostupan. Provjeriti da li je backend pokrenut.';\n  }\n  const dto = err.error as ApiErrorDto | null;\n  if (dto?.message) {\n    return dto.message;\n  }\n  if (err.status === 401) {\n    return 'Potrebna je prijava.';\n  }\n  if (err.status === 403) {\n    return 'Za ovu radnju potrebna su administratorska prava.';\n  }\n  return `Greška ${err.status}.`;\n}\n\n// Greške validacije s backenda (400, errors[].field) postavlja na kontrole forme\nexport function postaviGreskePolja(forma: FormGroup, err: HttpErrorResponse): void {\n  const dto = err.error as ApiErrorDto | null;\n  for (const e of dto?.errors ?? []) {\n    const kontrola: AbstractControl | null = forma.get(e.field);\n    kontrola?.setErrors({ server: e.message });\n    kontrola?.markAsTouched();\n  }\n}","app/core/services/auth.service.ts":"import { Injectable, inject } from '@angular/core';\nimport { HttpClient } from '@angular/common/http';\nimport { Observable, map, tap } from 'rxjs';\nimport { environment } from '../../../environments/environment';\n\ninterface LoginOdgovor {\n  accessToken: string;\n  refreshToken: string;\n  accessTokenExpiresAtUtc: string;\n}\n\nconst KLJUC_TOKENA = 'rs1.accessToken';\n\n// Prijava i token. Token je u localStorage, pa ostaje i nakon osvježavanja stranice.\n@Injectable({\n  providedIn: 'root',\n})\nexport class AuthService {\n  private http = inject(HttpClient);\n\n  login(email: string, password: string): Observable<void> {\n    return this.http\n      .post<LoginOdgovor>(`${environment.apiUrl}/api/auth/login`, { email, password })\n      .pipe(\n        tap((odgovor) => localStorage.setItem(KLJUC_TOKENA, odgovor.accessToken)),\n        map(() => undefined),\n      );\n  }\n\n  odjava(): void {\n    localStorage.removeItem(KLJUC_TOKENA);\n  }\n\n  get token(): string | null {\n    return localStorage.getItem(KLJUC_TOKENA);\n  }\n\n  get prijavljen(): boolean {\n    return this.token !== null;\n  }\n}","app/core/interceptors/auth-interceptor.ts":"import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';\nimport { inject } from '@angular/core';\nimport { Router } from '@angular/router';\nimport { catchError, throwError } from 'rxjs';\nimport { environment } from '../../../environments/environment';\nimport { AuthService } from '../services/auth.service';\n\n// Interceptor se izvršava za SVAKI zahtjev poslan kroz HttpClient:\n// 1) prije slanja: zahtjevu prema našem API-ju dodaje zaglavlje Authorization;\n// 2) nakon odgovora: na 401 briše token i šalje korisnika na prijavu.\nexport const authInterceptor: HttpInterceptorFn = (req, next) => {\n  const auth = inject(AuthService);\n  const router = inject(Router);\n\n  const token = auth.token;\n  const zaNasApi = req.url.startsWith(environment.apiUrl);\n\n  // HttpRequest je nepromjenjiv (immutable): mijenja se kopija napravljena s clone()\n  const zahtjev =\n    token && zaNasApi ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req;\n\n  return next(zahtjev).pipe(\n    catchError((err: HttpErrorResponse) => {\n      if (err.status === 401 && !req.url.endsWith('/api/auth/login')) {\n        auth.odjava();\n        router.navigate(['/auth/login'], { queryParams: { returnUrl: router.url } });\n      }\n      return throwError(() => err);\n    }),\n  );\n};","app/api-services/product-categories/product-categories-api.models.ts":"// Modeli za /ProductCategories (odgovaraju DTO-ima u Market Backendu)\n\nexport interface ProductCategoryListItem {\n  id: number;\n  name: string;\n  isEnabled: boolean;\n}\n\nexport interface ProductCategoryDetails {\n  id: number;\n  name: string;\n  isEnabled: boolean;\n}\n\n// Tijelo zahtjeva za POST i PUT\nexport interface ProductCategorySave {\n  name: string;\n  isEnabled: boolean;\n}\n\nexport interface ListProductCategoriesRequest {\n  page: number;\n  pageSize: number;\n  search?: string;\n  onlyEnabled?: boolean;\n}","app/api-services/product-categories/product-categories-api.service.ts":"import { Injectable, inject } from '@angular/core';\nimport { HttpClient, HttpParams } from '@angular/common/http';\nimport { Observable } from 'rxjs';\nimport { environment } from '../../../environments/environment';\nimport { PageResult } from '../../core/models/page-result';\nimport {\n  ListProductCategoriesRequest,\n  ProductCategoryDetails,\n  ProductCategoryListItem,\n  ProductCategorySave,\n} from './product-categories-api.models';\n\n// Svi pozivi /ProductCategories na jednom mjestu. Komponente ne znaju adrese ni HTTP metode.\n@Injectable({\n  providedIn: 'root',\n})\nexport class ProductCategoriesApiService {\n  private http = inject(HttpClient);\n  private baseUrl = `${environment.apiUrl}/ProductCategories`;\n\n  // GET /ProductCategories?paging.page=1&paging.pageSize=20&search=...\n  list(request: ListProductCategoriesRequest): Observable<PageResult<ProductCategoryListItem>> {\n    let params = new HttpParams()\n      .set('paging.page', request.page)\n      .set('paging.pageSize', request.pageSize);\n    if (request.search) {\n      params = params.set('search', request.search);\n    }\n    if (request.onlyEnabled !== undefined) {\n      params = params.set('onlyEnabled', request.onlyEnabled);\n    }\n    return this.http.get<PageResult<ProductCategoryListItem>>(this.baseUrl, { params });\n  }\n\n  // GET /ProductCategories/{id} (potrebna prijava)\n  getById(id: number): Observable<ProductCategoryDetails> {\n    return this.http.get<ProductCategoryDetails>(`${this.baseUrl}/${id}`);\n  }\n\n  // POST /ProductCategories (administrator) -> 201 { id }\n  create(podaci: ProductCategorySave): Observable<{ id: number }> {\n    return this.http.post<{ id: number }>(this.baseUrl, podaci);\n  }\n\n  // PUT /ProductCategories/{id} (administrator) -> 204\n  update(id: number, podaci: ProductCategorySave): Observable<void> {\n    return this.http.put<void>(`${this.baseUrl}/${id}`, podaci); // id je u ruti\n  }\n\n  // DELETE /ProductCategories/{id} (administrator) -> 204\n  delete(id: number): Observable<void> {\n    return this.http.delete<void>(`${this.baseUrl}/${id}`);\n  }\n}","app/api-services/products/products-api.models.ts":"// Modeli za /Products\n\nexport interface ProductListItem {\n  id: number;\n  name: string;\n  description: string | null;\n  price: number;\n  stockQuantity: number;\n  categoryName: string;\n  isEnabled: boolean;\n}\n\nexport interface ProductDetails extends ProductListItem {\n  categoryId: number;\n}\n\nexport interface ListProductsRequest {\n  page: number;\n  pageSize: number;\n  search?: string;\n}","app/api-services/products/products-api.service.ts":"import { Injectable, inject } from '@angular/core';\nimport { HttpClient, HttpParams } from '@angular/common/http';\nimport { Observable } from 'rxjs';\nimport { environment } from '../../../environments/environment';\nimport { PageResult } from '../../core/models/page-result';\nimport { ListProductsRequest, ProductDetails, ProductListItem } from './products-api.models';\n\n@Injectable({\n  providedIn: 'root',\n})\nexport class ProductsApiService {\n  private http = inject(HttpClient);\n  private baseUrl = `${environment.apiUrl}/Products`;\n\n  // GET /Products (javno)\n  list(request: ListProductsRequest): Observable<PageResult<ProductListItem>> {\n    let params = new HttpParams()\n      .set('paging.page', request.page)\n      .set('paging.pageSize', request.pageSize);\n    if (request.search) {\n      params = params.set('search', request.search);\n    }\n    return this.http.get<PageResult<ProductListItem>>(this.baseUrl, { params });\n  }\n\n  // GET /Products/{id} (javno)\n  getById(id: number): Observable<ProductDetails> {\n    return this.http.get<ProductDetails>(`${this.baseUrl}/${id}`);\n  }\n\n  // Zadatak 2: create (POST) i update (PUT)\n}","app/modules/shared/shared-module.ts":"import { NgModule } from '@angular/core';\nimport { CommonModule } from '@angular/common';\nimport { RouterModule } from '@angular/router';\nimport { NotFound } from './not-found/not-found';\n\n@NgModule({\n  declarations: [NotFound],\n  imports: [CommonModule, RouterModule],\n})\nexport class SharedModule {}","app/modules/shared/not-found/not-found.html":"<h2>Stranica nije pronađena</h2>\n\n<p>Adresa ne odgovara nijednoj ruti aplikacije.</p>\n\n<a routerLink=\"/\">Na početnu stranicu</a>","app/modules/auth/auth-module.ts":"import { NgModule } from '@angular/core';\nimport { CommonModule } from '@angular/common';\nimport { ReactiveFormsModule } from '@angular/forms';\n\nimport { AuthRoutingModule } from './auth-routing-module';\nimport { Login } from './login/login';\n\n@NgModule({\n  declarations: [Login],\n  imports: [CommonModule, ReactiveFormsModule, AuthRoutingModule],\n})\nexport class AuthModule {}","app/modules/auth/auth-routing-module.ts":"import { NgModule } from '@angular/core';\nimport { RouterModule, Routes } from '@angular/router';\nimport { Login } from './login/login';\n\nconst routes: Routes = [\n  { path: '', redirectTo: 'login', pathMatch: 'full' },\n  { path: 'login', component: Login }, // /auth/login\n];\n\n@NgModule({\n  imports: [RouterModule.forChild(routes)],\n  exports: [RouterModule],\n})\nexport class AuthRoutingModule {}","app/modules/auth/login/login.ts":"import { Component, inject } from '@angular/core';\nimport { HttpErrorResponse } from '@angular/common/http';\nimport { NonNullableFormBuilder, Validators } from '@angular/forms';\nimport { ActivatedRoute, Router } from '@angular/router';\nimport { AuthService } from '../../../core/services/auth.service';\nimport { porukaGreske } from '../../../core/models/api-error';\n\n@Component({\n  selector: 'app-login',\n  standalone: false,\n  templateUrl: './login.html',\n  styleUrl: './login.scss',\n})\nexport class Login {\n  private fb = inject(NonNullableFormBuilder);\n  private auth = inject(AuthService);\n  private router = inject(Router);\n  private route = inject(ActivatedRoute);\n\n  // Reaktivna forma: model forme je u TypeScriptu, a template se samo veže na njega\n  forma = this.fb.group({\n    email: ['', [Validators.required, Validators.email]],\n    password: ['', [Validators.required, Validators.minLength(6)]],\n  });\n\n  greska = '';\n  salje = false;\n\n  prijava(): void {\n    if (this.forma.invalid) {\n      this.forma.markAllAsTouched(); // prikaži greške na svim poljima\n      return;\n    }\n\n    const { email, password } = this.forma.getRawValue();\n    this.salje = true;\n    this.greska = '';\n\n    this.auth.login(email, password).subscribe({\n      next: () => {\n        // povratak na stranicu s koje je korisnik poslan na prijavu (interceptor dodaje returnUrl)\n        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') || '/admin/product-categories';\n        this.router.navigateByUrl(returnUrl);\n      },\n      error: (err: HttpErrorResponse) => {\n        this.greska = err.status === 401 ? 'Pogrešan email ili lozinka.' : porukaGreske(err);\n        this.salje = false;\n      },\n    });\n  }\n}","app/modules/auth/login/login.html":"<h2>Prijava</h2>\n\n<form class=\"forma\" [formGroup]=\"forma\" (ngSubmit)=\"prijava()\">\n  <label class=\"polje\">\n    Email\n    <input type=\"email\" formControlName=\"email\" autocomplete=\"username\" />\n    @if (forma.controls.email.touched && forma.controls.email.hasError('required')) {\n      <span class=\"greska\">Email je obavezan.</span>\n    }\n    @if (forma.controls.email.touched && forma.controls.email.hasError('email')) {\n      <span class=\"greska\">Email nije ispravan.</span>\n    }\n  </label>\n\n  <label class=\"polje\">\n    Lozinka\n    <input type=\"password\" formControlName=\"password\" autocomplete=\"current-password\" />\n    @if (forma.controls.password.touched && forma.controls.password.hasError('required')) {\n      <span class=\"greska\">Lozinka je obavezna.</span>\n    }\n    @if (forma.controls.password.touched && forma.controls.password.hasError('minlength')) {\n      <span class=\"greska\">Lozinka mora imati najmanje 6 znakova.</span>\n    }\n  </label>\n\n  @if (greska) {\n    <p class=\"greska\">{{ greska }}</p>\n  }\n\n  <div class=\"dugmad\">\n    <button type=\"submit\" [disabled]=\"salje\">Prijavi se</button>\n  </div>\n</form>\n\n<p class=\"napomena\">Demonstracijski administratorski račun iz README-a backenda: <code>admin@market.local</code>.</p>","app/modules/admin/admin-module.ts":"import { NgModule } from '@angular/core';\nimport { CommonModule } from '@angular/common';\nimport { FormsModule, ReactiveFormsModule } from '@angular/forms';\n\nimport { AdminRoutingModule } from './admin-routing-module';\nimport { Catalogs } from './catalogs/catalogs';\nimport { Products } from './catalogs/products/products';\nimport { ProductsAdd } from './catalogs/products/products-add/products-add';\nimport { ProductsEdit } from './catalogs/products/products-edit/products-edit';\nimport { ProductCategories } from './catalogs/product-categories/product-categories';\nimport { ProductCategoryUpsert } from './catalogs/product-categories/product-category-upsert/product-category-upsert';\n\n@NgModule({\n  declarations: [Catalogs, Products, ProductsAdd, ProductsEdit, ProductCategories, ProductCategoryUpsert],\n  imports: [CommonModule, FormsModule, ReactiveFormsModule, AdminRoutingModule],\n})\nexport class AdminModule {}","app/modules/admin/admin-routing-module.ts":"import { NgModule } from '@angular/core';\nimport { RouterModule, Routes } from '@angular/router';\nimport { Catalogs } from './catalogs/catalogs';\nimport { Products } from './catalogs/products/products';\nimport { ProductsAdd } from './catalogs/products/products-add/products-add';\nimport { ProductsEdit } from './catalogs/products/products-edit/products-edit';\nimport { ProductCategories } from './catalogs/product-categories/product-categories';\nimport { ProductCategoryUpsert } from './catalogs/product-categories/product-category-upsert/product-category-upsert';\n\n// Rute modula admin, relativno u odnosu na /admin.\n// Catalogs je okvir (podmeni i <router-outlet>), a djeca se prikazuju unutar njega.\nconst routes: Routes = [\n  {\n    path: '',\n    component: Catalogs,\n    children: [\n      { path: '', redirectTo: 'product-categories', pathMatch: 'full' },\n\n      // Primjer s punim rješenjem: ista komponenta za dodavanje i uređivanje (upsert)\n      { path: 'product-categories', component: ProductCategories }, // /admin/product-categories\n      { path: 'product-categories/add', component: ProductCategoryUpsert }, // dodavanje\n      { path: 'product-categories/:id/edit', component: ProductCategoryUpsert }, // uređivanje\n\n      { path: 'products', component: Products }, // /admin/products\n      { path: 'products/add', component: ProductsAdd }, // zadatak 2\n      { path: 'products/:id/edit', component: ProductsEdit }, // zadatak 2\n    ],\n  },\n];\n\n@NgModule({\n  imports: [RouterModule.forChild(routes)],\n  exports: [RouterModule],\n})\nexport class AdminRoutingModule {}","app/modules/admin/catalogs/catalogs.html":"<h2>Administracija: katalozi</h2>\n\n<nav class=\"podmeni\">\n  <a routerLink=\"product-categories\" routerLinkActive=\"aktivan\">Kategorije proizvoda</a>\n  <a routerLink=\"products\" routerLinkActive=\"aktivan\">Proizvodi</a>\n</nav>\n\n<router-outlet></router-outlet>","app/modules/admin/catalogs/product-categories/product-categories.ts":"import { Component, OnInit, inject } from '@angular/core';\nimport { HttpErrorResponse } from '@angular/common/http';\nimport { ProductCategoriesApiService } from '../../../../api-services/product-categories/product-categories-api.service';\nimport { ProductCategoryListItem } from '../../../../api-services/product-categories/product-categories-api.models';\nimport { porukaGreske } from '../../../../core/models/api-error';\n\n@Component({\n  selector: 'app-product-categories',\n  standalone: false,\n  templateUrl: './product-categories.html',\n  styleUrl: './product-categories.scss',\n})\nexport class ProductCategories implements OnInit {\n  private api = inject(ProductCategoriesApiService);\n\n  kategorije: ProductCategoryListItem[] = [];\n  ucitavanje = false;\n  greska = '';\n  poruka = '';\n\n  ngOnInit(): void {\n    this.ucitaj();\n  }\n\n  ucitaj(): void {\n    this.ucitavanje = true;\n    this.greska = '';\n    this.api.list({ page: 1, pageSize: 100 }).subscribe({\n      next: (rezultat) => {\n        this.kategorije = rezultat.items;\n        this.ucitavanje = false;\n      },\n      error: (err: HttpErrorResponse) => {\n        this.greska = porukaGreske(err);\n        this.ucitavanje = false;\n      },\n    });\n  }\n\n  obrisi(k: ProductCategoryListItem): void {\n    if (!confirm(`Obrisati kategoriju „${k.name}”?`)) {\n      return;\n    }\n    this.poruka = '';\n    this.greska = '';\n    this.api.delete(k.id).subscribe({\n      next: () => {\n        this.poruka = `Kategorija „${k.name}” je obrisana.`;\n        this.ucitaj();\n      },\n      error: (err: HttpErrorResponse) => (this.greska = porukaGreske(err)),\n    });\n  }\n}","app/modules/admin/catalogs/product-categories/product-categories.html":"<div class=\"naslov\">\n  <h3>Kategorije proizvoda</h3>\n  <a routerLink=\"/admin/product-categories/add\">Nova kategorija</a>\n</div>\n\n@if (ucitavanje) {\n  <p>Učitavanje…</p>\n}\n@if (greska) {\n  <p class=\"greska\">{{ greska }}</p>\n}\n@if (poruka) {\n  <p class=\"uspjeh\">{{ poruka }}</p>\n}\n\n<table>\n  <thead>\n    <tr>\n      <th>Naziv</th>\n      <th>Aktivna</th>\n      <th></th>\n    </tr>\n  </thead>\n  <tbody>\n    @for (k of kategorije; track k.id) {\n      <tr>\n        <td>{{ k.name }}</td>\n        <td>{{ k.isEnabled ? 'da' : 'ne' }}</td>\n        <td class=\"akcije\">\n          <a [routerLink]=\"['/admin/product-categories', k.id, 'edit']\">Uredi</a>\n          <button type=\"button\" (click)=\"obrisi(k)\">Obriši</button>\n        </td>\n      </tr>\n    } @empty {\n      <tr>\n        <td colspan=\"3\">Nema kategorija.</td>\n      </tr>\n    }\n  </tbody>\n</table>","app/modules/admin/catalogs/product-categories/product-category-upsert/product-category-upsert.ts":"import { Component, OnInit, inject } from '@angular/core';\nimport { HttpErrorResponse } from '@angular/common/http';\nimport { NonNullableFormBuilder, Validators } from '@angular/forms';\nimport { ActivatedRoute, Router } from '@angular/router';\nimport { Observable } from 'rxjs';\nimport { ProductCategoriesApiService } from '../../../../../api-services/product-categories/product-categories-api.service';\nimport { porukaGreske, postaviGreskePolja } from '../../../../../core/models/api-error';\n\n// Jedna komponenta za dodavanje (/add) i uređivanje (/:id/edit)\n@Component({\n  selector: 'app-product-category-upsert',\n  standalone: false,\n  templateUrl: './product-category-upsert.html',\n  styleUrl: './product-category-upsert.scss',\n})\nexport class ProductCategoryUpsert implements OnInit {\n  private fb = inject(NonNullableFormBuilder);\n  private api = inject(ProductCategoriesApiService);\n  private route = inject(ActivatedRoute);\n  private router = inject(Router);\n\n  id: number | null = null; // null = dodavanje\n  ucitavanje = false;\n  salje = false;\n  greska = '';\n\n  // Validatori na klijentu prate pravila backenda (naziv obavezan, najviše 100 znakova)\n  forma = this.fb.group({\n    name: ['', [Validators.required, Validators.maxLength(100)]],\n    isEnabled: [true],\n  });\n\n  ngOnInit(): void {\n    const idIzRute = this.route.snapshot.paramMap.get('id');\n    if (idIzRute) {\n      this.id = Number(idIzRute);\n      this.ucitavanje = true;\n      this.api.getById(this.id).subscribe({\n        next: (k) => {\n          this.forma.patchValue({ name: k.name, isEnabled: k.isEnabled }); // podaci u formu\n          this.ucitavanje = false;\n        },\n        error: (err: HttpErrorResponse) => {\n          this.greska = porukaGreske(err);\n          this.ucitavanje = false;\n        },\n      });\n    }\n  }\n\n  snimi(): void {\n    if (this.forma.invalid) {\n      this.forma.markAllAsTouched();\n      return;\n    }\n\n    const podaci = this.forma.getRawValue(); // { name, isEnabled }\n    const zahtjev: Observable<unknown> =\n      this.id === null ? this.api.create(podaci) : this.api.update(this.id, podaci);\n\n    this.salje = true;\n    this.greska = '';\n    zahtjev.subscribe({\n      next: () => this.router.navigate(['/admin/product-categories']),\n      error: (err: HttpErrorResponse) => {\n        this.greska = porukaGreske(err);\n        postaviGreskePolja(this.forma, err); // 400: poruke s backenda uz polja\n        this.salje = false;\n      },\n    });\n  }\n}","app/modules/admin/catalogs/product-categories/product-category-upsert/product-category-upsert.html":"<h3>{{ id === null ? 'Nova kategorija' : 'Uređivanje kategorije ' + id }}</h3>\n\n@if (ucitavanje) {\n  <p>Učitavanje…</p>\n}\n\n<form class=\"forma\" [formGroup]=\"forma\" (ngSubmit)=\"snimi()\">\n  <label class=\"polje\">\n    Naziv\n    <input type=\"text\" formControlName=\"name\" />\n    @if (forma.controls.name.touched && forma.controls.name.hasError('required')) {\n      <span class=\"greska\">Naziv je obavezan.</span>\n    }\n    @if (forma.controls.name.hasError('maxlength')) {\n      <span class=\"greska\">Naziv može imati najviše 100 znakova.</span>\n    }\n    @if (forma.controls.name.hasError('server')) {\n      <span class=\"greska\">{{ forma.controls.name.getError('server') }}</span>\n    }\n  </label>\n\n  <label class=\"polje-cb\">\n    <input type=\"checkbox\" formControlName=\"isEnabled\" />\n    Aktivna\n  </label>\n\n  @if (greska) {\n    <p class=\"greska\">{{ greska }}</p>\n  }\n\n  <div class=\"dugmad\">\n    <button type=\"submit\" [disabled]=\"salje\">Snimi</button>\n    <a routerLink=\"/admin/product-categories\">Odustani</a>\n  </div>\n</form>\n\n<!-- Pomoć pri učenju: trenutno stanje forme -->\n<pre class=\"stanje\">value: {{ forma.getRawValue() | json }}\nvalid: {{ forma.valid }}   touched: {{ forma.touched }}   dirty: {{ forma.dirty }}</pre>","app/modules/admin/catalogs/products/products.ts":"import { Component, OnInit, inject } from '@angular/core';\nimport { HttpErrorResponse } from '@angular/common/http';\nimport { ProductsApiService } from '../../../../api-services/products/products-api.service';\nimport { ProductListItem } from '../../../../api-services/products/products-api.models';\nimport { porukaGreske } from '../../../../core/models/api-error';\n\n@Component({\n  selector: 'app-products',\n  standalone: false,\n  templateUrl: './products.html',\n  styleUrl: './products.scss',\n})\nexport class Products implements OnInit {\n  private api = inject(ProductsApiService);\n\n  proizvodi: ProductListItem[] = [];\n  ukupno = 0;\n  ucitavanje = false;\n  greska = '';\n\n  stranica = 1;\n  brojStranica = 1;\n  velicinaStranice = 5;\n  pretraga = '';\n\n  ngOnInit(): void {\n    this.ucitaj();\n  }\n\n  ucitaj(): void {\n    this.ucitavanje = true;\n    this.greska = '';\n    this.api\n      .list({ page: this.stranica, pageSize: this.velicinaStranice, search: this.pretraga.trim() })\n      .subscribe({\n        next: (rezultat) => {\n          this.proizvodi = rezultat.items;\n          this.ukupno = rezultat.totalItems;\n          this.brojStranica = Math.max(rezultat.totalPages, 1);\n          this.ucitavanje = false;\n        },\n        error: (err: HttpErrorResponse) => {\n          this.greska = porukaGreske(err);\n          this.ucitavanje = false;\n        },\n      });\n  }\n\n  trazi(): void {\n    this.stranica = 1;\n    this.ucitaj();\n  }\n\n  prethodna(): void {\n    if (this.stranica > 1) {\n      this.stranica--;\n      this.ucitaj();\n    }\n  }\n\n  sljedeca(): void {\n    if (this.stranica < this.brojStranica) {\n      this.stranica++;\n      this.ucitaj();\n    }\n  }\n}","app/modules/admin/catalogs/products/products.html":"<div class=\"naslov\">\n  <h3>Proizvodi</h3>\n  <a routerLink=\"/admin/products/add\">Novi proizvod (zadatak 2)</a>\n</div>\n\n<form class=\"pretraga\" (ngSubmit)=\"trazi()\">\n  <input name=\"pretraga\" [(ngModel)]=\"pretraga\" placeholder=\"Naziv proizvoda\" />\n  <button type=\"submit\">Traži</button>\n</form>\n\n@if (ucitavanje) {\n  <p>Učitavanje…</p>\n}\n@if (greska) {\n  <p class=\"greska\">{{ greska }}</p>\n}\n\n<p>Ukupno proizvoda: {{ ukupno }}</p>\n\n<table>\n  <thead>\n    <tr>\n      <th>Naziv</th>\n      <th>Kategorija</th>\n      <th class=\"broj\">Cijena</th>\n      <th class=\"broj\">Zaliha</th>\n      <th></th>\n    </tr>\n  </thead>\n  <tbody>\n    @for (p of proizvodi; track p.id) {\n      <tr>\n        <td>{{ p.name }}</td>\n        <td>{{ p.categoryName }}</td>\n        <td class=\"broj\">{{ p.price | currency: 'BAM' }}</td>\n        <td class=\"broj\">{{ p.stockQuantity }}</td>\n        <td><a [routerLink]=\"['/admin/products', p.id, 'edit']\">Uredi</a></td>\n      </tr>\n    } @empty {\n      <tr>\n        <td colspan=\"5\">Nema proizvoda.</td>\n      </tr>\n    }\n  </tbody>\n</table>\n\n<div class=\"paging\">\n  <button type=\"button\" (click)=\"prethodna()\" [disabled]=\"stranica <= 1\">Prethodna</button>\n  <span>Stranica {{ stranica }} od {{ brojStranica }}</span>\n  <button type=\"button\" (click)=\"sljedeca()\" [disabled]=\"stranica >= brojStranica\">Sljedeća</button>\n</div>","app/modules/admin/catalogs/products/products-add/products-add.html":"<h3>Novi proizvod</h3>\n\n<p>Zadatak 2: forma za dodavanje proizvoda, s izborom kategorije (FK).</p>","app/modules/admin/catalogs/products/products-edit/products-edit.ts":"import { Component, OnInit, inject } from '@angular/core';\nimport { HttpErrorResponse } from '@angular/common/http';\nimport { ActivatedRoute } from '@angular/router';\nimport { ProductsApiService } from '../../../../../api-services/products/products-api.service';\nimport { ProductDetails } from '../../../../../api-services/products/products-api.models';\nimport { porukaGreske } from '../../../../../core/models/api-error';\n\n// Zadatak 2: zamijeniti prikaz detalja formom za uređivanje\n@Component({\n  selector: 'app-products-edit',\n  standalone: false,\n  templateUrl: './products-edit.html',\n  styleUrl: './products-edit.scss',\n})\nexport class ProductsEdit implements OnInit {\n  private api = inject(ProductsApiService);\n  private route = inject(ActivatedRoute);\n\n  id = 0;\n  proizvod: ProductDetails | null = null;\n  greska = '';\n\n  ngOnInit(): void {\n    this.id = Number(this.route.snapshot.paramMap.get('id'));\n    this.api.getById(this.id).subscribe({\n      next: (p) => (this.proizvod = p),\n      error: (err: HttpErrorResponse) => (this.greska = porukaGreske(err)),\n    });\n  }\n}"},"scenariji":{"lista":{"opis":"Javna lista kategorija (paging)","metoda":"GET","putanja":"/ProductCategories?paging.page=1&paging.pageSize=3","tijelo":null,"token":null,"status":200,"odgovor":{"items":[{"id":5,"name":"Audio oprema","isEnabled":false},{"id":4,"name":"Komponente","isEnabled":true},{"id":2,"name":"Mobilni uređaji","isEnabled":true}],"pageSize":3,"currentPage":1,"includedTotal":true,"totalItems":6,"totalPages":2},"location":null,"cors":"http://localhost:4200"},"login_admin":{"opis":"Prijava administratora","metoda":"POST","putanja":"/api/auth/login","tijelo":{"email":"admin@market.local","password":"Admin123!"},"token":null,"status":200,"odgovor":{"accessToken":"eyJhbGciOiJIUzI1…","refreshToken":"dq8IIbC-yKdOwIQk…","accessTokenExpiresAtUtc":"2026-12-16T01:17:19.0372858Z","refreshTokenExpiresAtUtc":"2026-12-30T01:02:19.0372858Z"},"location":null,"cors":"http://localhost:4200"},"login_kratka":{"opis":"Prijava s prekratkom lozinkom","metoda":"POST","putanja":"/api/auth/login","tijelo":{"email":"admin@market.local","password":"x"},"token":null,"status":400,"odgovor":{"code":"validation.error","message":"Lozinka mora imati najmanje 6 znakova.","traceId":"…","details":"…","errors":[{"field":"password","message":"Lozinka mora imati najmanje 6 znakova.","errorCode":"MinimumLengthValidator"}]},"location":null,"cors":"http://localhost:4200"},"login_pogresna":{"opis":"Prijava s pogrešnom lozinkom","metoda":"POST","putanja":"/api/auth/login","tijelo":{"email":"admin@market.local","password":"Pogresna1!"},"token":null,"status":401,"odgovor":{"code":"auth.unauthorized","message":"Pogrešan email ili lozinka.","traceId":"…","details":"…","errors":null},"location":null,"cors":"http://localhost:4200"},"login_string":{"opis":"Prijava računa string (nije administrator)","metoda":"POST","putanja":"/api/auth/login","tijelo":{"email":"string","password":"string"},"token":null,"status":200,"odgovor":{"accessToken":"eyJhbGciOiJIUzI1…","refreshToken":"EwPXcfzYCVFKit6M…","accessTokenExpiresAtUtc":"2026-12-16T01:17:19.1826097Z","refreshTokenExpiresAtUtc":"2026-12-30T01:02:19.1826097Z"},"location":null,"cors":"http://localhost:4200"},"post_bez_tokena":{"opis":"Nova kategorija, zahtjev bez zaglavlja Authorization","metoda":"POST","putanja":"/ProductCategories","tijelo":{"name":"Igre","isEnabled":true},"token":null,"status":401,"odgovor":null,"location":null,"cors":"http://localhost:4200"},"post_string":{"opis":"Nova kategorija, token računa string","metoda":"POST","putanja":"/ProductCategories","tijelo":{"name":"Igre","isEnabled":true},"token":"string","status":403,"odgovor":null,"location":null,"cors":"http://localhost:4200"},"post_admin":{"opis":"Nova kategorija, administratorski token","metoda":"POST","putanja":"/ProductCategories","tijelo":{"name":"Igre","isEnabled":true},"token":"admin","status":201,"odgovor":{"id":9},"location":"/ProductCategories/9","cors":"http://localhost:4200"},"post_prazan":{"opis":"Nova kategorija s praznim nazivom","metoda":"POST","putanja":"/ProductCategories","tijelo":{"name":"","isEnabled":true},"token":"admin","status":400,"odgovor":{"code":"validation.error","message":"Naziv je obavezan.","traceId":"…","details":"…","errors":[{"field":"name","message":"Naziv je obavezan.","errorCode":"NotEmptyValidator"}]},"location":null,"cors":"http://localhost:4200"},"post_duplikat":{"opis":"Nova kategorija s nazivom koji već postoji","metoda":"POST","putanja":"/ProductCategories","tijelo":{"name":"igre","isEnabled":true},"token":"admin","status":409,"odgovor":{"code":"entity.error","message":"Kategorija sa nazivom igre već postoji.","traceId":"…","details":"…","errors":null},"location":null,"cors":"http://localhost:4200"},"getbyid":{"opis":"Kategorija za formu uređivanja","metoda":"GET","putanja":"/ProductCategories/9","tijelo":null,"token":"admin","status":200,"odgovor":{"id":9,"name":"Igre","isEnabled":true},"location":null,"cors":"http://localhost:4200"},"put":{"opis":"Izmjena kategorije","metoda":"PUT","putanja":"/ProductCategories/9","tijelo":{"name":"Igre i konzole","isEnabled":false},"token":"admin","status":204,"odgovor":null,"location":null,"cors":"http://localhost:4200"},"getbyid_poslije":{"opis":"Kategorija poslije izmjene","metoda":"GET","putanja":"/ProductCategories/9","tijelo":null,"token":"admin","status":200,"odgovor":{"id":9,"name":"Igre i konzole","isEnabled":false},"location":null,"cors":"http://localhost:4200"},"getbyid_nepostojeca":{"opis":"Uređivanje nepostojeće kategorije","metoda":"GET","putanja":"/ProductCategories/999","tijelo":null,"token":"admin","status":404,"odgovor":{"code":"entity.error","message":"Kategorija (ID=999) nije pronađena.","traceId":"…","details":"…","errors":null},"location":null,"cors":"http://localhost:4200"},"delete_komponente":{"opis":"Brisanje kategorije koja ima proizvode","metoda":"DELETE","putanja":"/ProductCategories/4","tijelo":null,"token":"admin","status":409,"odgovor":{"code":"entity.error","message":"Kategorija Komponente se ne može obrisati jer sadrži proizvode. Premjestite proizvode u drugu kategoriju ili onemogućite kategoriju.","traceId":"…","details":"…","errors":null},"location":null,"cors":"http://localhost:4200"},"delete_nova":{"opis":"Brisanje nove kategorije","metoda":"DELETE","putanja":"/ProductCategories/9","tijelo":null,"token":"admin","status":204,"odgovor":null,"location":null,"cors":"http://localhost:4200"}}};</script>
+<script>
+// Zajednički dio lekcija (isti kao u mini-prezentacijama blokova s vježbi 3): jedan slajd na ekranu ili svi jedan
+// ispod drugog (način „Čitanje“), strelice i prevlačenje, adresa #sN, zapamćen način prikaza.
+// Upotreba: Prezentacija("lekcija1", crtajVidljivo), gdje crtajVidljivo iscrta grafike na vidljivim slajdovima.
+window.Prezentacija = function (kljuc, crtajVidljivo) {
+  const $ = s => document.querySelector(s);
+  const main = $("#slajdovi"), slajdovi = [...document.querySelectorAll(".slajd")];
+  let tren = 0;
+  function prikazi(i, izHasha) {
+    tren = Math.max(0, Math.min(slajdovi.length - 1, i));
+    slajdovi.forEach((s, k) => s.classList.toggle("aktivan", k === tren));
+    $("#broj").textContent = `${tren + 1} / ${slajdovi.length}`;
+    $("#naslov-slajda").textContent = slajdovi[tren].dataset.naslov;
+    $("#napredak").style.width = `${((tren + 1) / slajdovi.length) * 100}%`;
+    $("#nazad").disabled = tren === 0; $("#naprijed").disabled = tren === slajdovi.length - 1;
+    if (!izHasha) { try { history.replaceState(null, "", "#" + slajdovi[tren].id); } catch (e) {} }
+    if (main.classList.contains("prezentacija")) window.scrollTo(0, 0);
+    crtajVidljivo();
+  }
+  $("#nazad").addEventListener("click", () => prikazi(tren - 1));
+  $("#naprijed").addEventListener("click", () => prikazi(tren + 1));
+  document.addEventListener("keydown", e => {
+    if (!main.classList.contains("prezentacija") || e.target.closest("input, textarea, select")) return;
+    if (["ArrowRight", "PageDown"].includes(e.key) || (e.key === " " && !e.target.closest("button"))) { e.preventDefault(); prikazi(tren + 1); }
+    if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); prikazi(tren - 1); }
+    if (e.key === "Home") prikazi(0);
+    if (e.key === "End") prikazi(slajdovi.length - 1);
+  });
+  let dodirX = null;
+  main.addEventListener("touchstart", e => { dodirX = e.touches[0].clientX; }, { passive: true });
+  main.addEventListener("touchend", e => {
+    if (dodirX === null || !main.classList.contains("prezentacija")) return;
+    const dx = e.changedTouches[0].clientX - dodirX; dodirX = null;
+    if (e.target.closest("input, select, canvas, .interaktivno")) return;
+    if (Math.abs(dx) > 70) prikazi(tren + (dx < 0 ? 1 : -1));
+  });
+  function nacin(citanje) {
+    main.classList.toggle("citanje", citanje); main.classList.toggle("prezentacija", !citanje);
+    $("#nacin-citanje").setAttribute("aria-pressed", citanje); $("#nacin-prezentacija").setAttribute("aria-pressed", !citanje);
+    try { localStorage.setItem(kljuc + "-nacin", citanje ? "citanje" : "prezentacija"); } catch (e) {}
+    if (citanje) requestAnimationFrame(() => slajdovi[tren].scrollIntoView());
+    crtajVidljivo();
+  }
+  $("#nacin-citanje").addEventListener("click", () => nacin(true));
+  $("#nacin-prezentacija").addEventListener("click", () => nacin(false));
+  addEventListener("resize", () => crtajVidljivo());
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => crtajVidljivo());
+
+  let pocetni = 0;
+  const h = location.hash.replace("#", ""), k = slajdovi.findIndex(s => s.id === h); if (k >= 0) pocetni = k;
+  let sacuvano = null; try { sacuvano = localStorage.getItem(kljuc + "-nacin"); } catch (e) {}
+  if (sacuvano === "citanje") nacin(true);
+  prikazi(pocetni, true);
+  if (main.classList.contains("prezentacija")) setTimeout(() => window.scrollTo(0, 0), 0);
+  addEventListener("hashchange", () => {
+    const i = slajdovi.findIndex(s => s.id === location.hash.replace("#", ""));
+    if (i >= 0 && i !== tren) { prikazi(i, true); if (main.classList.contains("citanje")) slajdovi[i].scrollIntoView(); }
+  });
+  return { prikazi };
+};
+
+// Zajedničke pomoćne funkcije za grafike (SVG) i brojeve.
+window.Pomoc = (() => {
+  const SVG = "http://www.w3.org/2000/svg";
+  const el = (ime, atr = {}, tekst) => { const e = document.createElementNS(SVG, ime); for (const [k, v] of Object.entries(atr)) e.setAttribute(k, v); if (tekst !== undefined) e.textContent = tekst; return e; };
+  const zarez = (x, d = 2) => x.toFixed(d).replace(".", ",").replace("-", "−");
+  const pct = x => `${Math.round(x * 100)}%`;
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  // mulberry32: ponovljivi slučajni brojevi za ilustracije u web pregledniku
+  const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  return { el, zarez, pct, css, rng };
+})();
+
+</script>
+<script>
+(function () {
+  const $ = s => document.querySelector(s);
+  const D = window.MINI, F = D.fajlovi, S = D.scenariji;
+  const novi = (ime, atr = {}, tekst) => { const e = document.createElement(ime); for (const [k, v] of Object.entries(atr)) e.setAttribute(k, v); if (tekst !== undefined) e.textContent = tekst; return e; };
+  const kratko = f => f.split("/").pop();
+  const STATUS = { 200: "OK", 201: "Created", 204: "No Content", 400: "Bad Request", 401: "Unauthorized", 403: "Forbidden", 404: "Not Found", 409: "Conflict" };
+
+  // ---------- pregled koda: fajl s označenim redovima (redovi koji sadrže neki od zadanih tekstova) ----------
+  function Pregled(el) {
+    el.innerHTML = '<div class="opis-fajla"></div><div class="tabovi" role="group" aria-label="Fajlovi"></div><div class="kod"><div class="jezik"></div><pre><code></code></pre></div>';
+    const opis = el.querySelector(".opis-fajla"), tab = el.querySelector(".tabovi"), jez = el.querySelector(".jezik"), code = el.querySelector("code"), pre = el.querySelector("pre");
+    let lista = [];
+    function crtaj(i) {
+      if (!lista[i]) return;
+      const [f, oznake] = lista[i];
+      tab.querySelectorAll("button").forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
+      jez.textContent = "src/" + f; code.textContent = "";
+      const t = F[f];
+      if (t === undefined) { code.textContent = "(fajl nije u podacima: " + f + ")"; (window.__nedostaje = window.__nedostaje || []).push(f); return; }
+      (oznake || []).forEach(o => { if (!t.includes(o)) (window.__nedostaje = window.__nedostaje || []).push(f + " :: " + o); });
+      t.split("\n").forEach(l => code.append(novi("span", { class: "l" + ((oznake || []).some(o => l.includes(o)) ? " p" : "") }, l)));
+      pre.scrollTop = 0;
+      const prvi = code.querySelector("span.l.p"); if (prvi) pre.scrollTop = Math.max(0, prvi.offsetTop - 50);
+    }
+    return {
+      pokazi(fajlovi, tekst) {
+        lista = fajlovi; tab.textContent = ""; opis.textContent = tekst || "";
+        if (fajlovi.length > 1) fajlovi.forEach(([f], i) => { const b = novi("button", { type: "button" }, kratko(f)); b.addEventListener("click", () => crtaj(i)); tab.append(b); });
+        crtaj(0);
+      }
+    };
+  }
+
+  // ---------- zahtjev i odgovor iz snimljenih scenarija ----------
+  function httpBlokovi(el, kljuc) {
+    el.textContent = "";
+    if (!kljuc) return;
+    const s = S[kljuc];
+    const z = [s.metoda + " " + s.putanja];
+    if (s.token) z.push("Authorization: Bearer <token: " + s.token + ">");
+    else if (s.metoda !== "GET" && !s.putanja.startsWith("/api/auth")) z.push("(bez zaglavlja Authorization)");
+    if (s.tijelo !== null && s.tijelo !== undefined) z.push("", JSON.stringify(s.tijelo, null, 2));
+    const o = [s.status + " " + (STATUS[s.status] || "")];
+    if (s.location) o.push("Location: " + s.location);
+    if (s.odgovor !== null && s.odgovor !== undefined) o.push("", JSON.stringify(s.odgovor, null, 2));
+    else o.push("", "(prazno tijelo)");
+    [["Zahtjev", z], ["Odgovor", o]].forEach(([n, r]) => {
+      const k = novi("div", { class: "kod" }); k.append(novi("div", { class: "jezik" }, n));
+      const pre = novi("pre"); pre.append(novi("code", {}, r.join("\n"))); k.append(pre); el.append(k);
+    });
+  }
+  const znStatus = st => `<span class="st ${st < 300 ? "s2" : "s4"}">${st}</span>`;
+
+  // ---------- birač: lista dugmadi lijevo, sadržaj desno ----------
+  function birac(el, stavke, izaberi) {
+    const dugmad = [];
+    stavke.forEach((s) => {
+      if (s.grupa) el.append(novi("div", { class: "grupa" }, s.grupa));
+      const b = novi("button", { type: "button", "aria-pressed": "false" });
+      b.append(novi("span")); b.firstChild.innerHTML = s.naslov; if (s.mala) b.append(novi("small", {}, s.mala));
+      b.addEventListener("click", () => { dugmad.forEach(x => x.setAttribute("aria-pressed", String(x === b))); izaberi(s); });
+      dugmad.push(b); el.append(b);
+    });
+    dugmad[0].click();
+  }
+
+  // ---------- tabela: klik na red ----------
+  function tabela(el, redovi, izaberi) {
+    const tb = el.querySelector("tbody"), tr = [];
+    redovi.forEach((r) => {
+      const red = novi("tr", { class: "klik" });
+      r.celije.forEach(c => { const td = novi("td"); td.innerHTML = c; red.append(td); });
+      red.addEventListener("click", () => { tr.forEach(x => x.classList.toggle("vidi", x === red)); izaberi(r); });
+      tr.push(red); tb.append(red);
+    });
+    tr[0].click();
+  }
+
+  const KAT = "app/modules/admin/catalogs/product-categories/";
+  const UPS = KAT + "product-category-upsert/product-category-upsert";
+  const SRV = "app/api-services/product-categories/product-categories-api.service.ts";
+  const INT = "app/core/interceptors/auth-interceptor.ts";
+  const AUTH = "app/core/services/auth.service.ts";
+  const ERR = "app/core/models/api-error.ts";
+  const PROD = "app/modules/admin/catalogs/products/products";
+  const LOGIN = "app/modules/auth/login/login";
+
+  // ---------- slajd 2 ----------
+  $("#lista-zahtjev").textContent = "GET https://localhost:7100" + S.lista.putanja + "\nOrigin: http://localhost:4200";
+  $("#lista-odgovor").textContent = JSON.stringify(S.lista.odgovor, null, 2);
+  $("#lista-cors").textContent = S.lista.cors;
+
+  // ---------- slajd 3: struktura ----------
+  const pStr = Pregled($("#pregled-str"));
+  const STR = [
+    { grupa: "Konfiguracija", naslov: "<code>environments/environment.ts</code>", f: [["environments/environment.ts", ["apiUrl"]]], opis: "Adresa API-ja definisana je na jednom mjestu. Servisi je čitaju iz <code>environment.apiUrl</code>, pa se pri promjeni porta mijenja samo ovaj fajl." },
+    { naslov: "<code>app-module.ts</code>", f: [["app/app-module.ts", ["provideHttpClient", "withInterceptors", "SharedModule"]]], opis: "<code>provideHttpClient(withInterceptors([authInterceptor]))</code> registruje <code>HttpClient</code> za cijelu aplikaciju i uključuje interceptor." },
+    { grupa: "Rute", naslov: "<code>app-routing-module.ts</code>", f: [["app/app-routing-module.ts", ["loadChildren", "'**'"]]], opis: "Moduli se učitavaju tek kada korisnik otvori njihovu rutu (<code>loadChildren</code>). Posljednja ruta <code>**</code> prikazuje stranicu „nije pronađena”." },
+    { naslov: "<code>admin-routing-module.ts</code>", f: [["app/modules/admin/admin-routing-module.ts", ["product-categories", "products"]]], opis: "Ista komponenta <code>ProductCategoryUpsert</code> koristi se na dvije rute, <code>add</code> i <code>:id/edit</code>." },
+    { grupa: "API", naslov: "<code>api-services/product-categories</code>", f: [[SRV, ["inject(HttpClient)", "baseUrl", "this.http."]], ["app/api-services/product-categories/product-categories-api.models.ts", ["export interface"]], ["app/core/models/page-result.ts", ["PageResult"]]], opis: "Servis i modeli pripadaju jednom resursu API-ja. Modeli odgovaraju DTO-ima iz backenda i koriste iste nazive polja." },
+    { grupa: "Core", naslov: "<code>core/services/auth.service.ts</code>", f: [[AUTH, ["localStorage", "login(", "odjava("]]], opis: "Servis obrađuje prijavu i odjavu te upravlja tokenom. Token se čuva u <code>localStorage</code> i ostaje dostupan nakon osvježavanja stranice." },
+    { naslov: "<code>core/interceptors/auth-interceptor.ts</code>", f: [[INT, ["HttpInterceptorFn", "clone", "401"]]], opis: "Funkcija se izvršava za svaki zahtjev poslan putem <code>HttpClient</code>." },
+    { naslov: "<code>core/models/api-error.ts</code>", f: [[ERR, ["export function", "export interface"]]], opis: "Fajl definiše oblik greške s backenda (<code>ErrorDto</code>) i dvije pomoćne funkcije, jednu za korisničku poruku i drugu za greške po poljima forme." },
+    { grupa: "Moduli", naslov: "<code>auth/login</code>", f: [[LOGIN + ".ts", ["fb.group", "prijava()"]], [LOGIN + ".html", ["formGroup", "formControlName"]], ["app/modules/auth/auth-module.ts", ["ReactiveFormsModule"]]], opis: "Za prijavu se koristi reaktivna forma. Modul uvozi <code>ReactiveFormsModule</code>." },
+    { naslov: "<code>admin/catalogs/product-categories</code>", f: [[KAT + "product-categories.ts", ["api.list", "api.delete"]], [UPS + ".ts", ["fb.group", "patchValue", "create(", "update("]], ["app/modules/admin/admin-module.ts", ["ReactiveFormsModule", "ProductCategoryUpsert"]]], opis: "Cjelovito rješenje obuhvata listu i upsert formu. Zadaci se rješavaju po istom obrascu." },
+  ];
+  birac($("#str-birac"), STR, s => { $("#str-opis").innerHTML = s.opis; pStr.pokazi(s.f); });
+
+  // ---------- slajd 4: binding + živi primjer ----------
+  const pBind = Pregled($("#pregled-binding"));
+  const BIND = [
+    { celije: ["<code>{{ izraz }}</code>", "komponenta → template", "<code>{{ p.name }}</code>"], opis: "<b>Interpolacija</b> prikazuje vrijednost izraza kao tekst. Prikaz se ažurira kada se svojstvo promijeni.", f: [[PROD + ".html", ["{{ p.name }}", "{{ ukupno }}"]], ["app/app.html", ["{{ title() }}"]]] },
+    { celije: ["<code>[svojstvo]=\"izraz\"</code>", "komponenta → template", "<code>[disabled]=\"stranica &lt;= 1\"</code>"], opis: "<b>Property binding</b> dodjeljuje vrijednost izraza svojstvu DOM elementa ili ulazu komponente. U zapisu <code>[disabled]=\"stranica &lt;= 1\"</code> rezultat izraza je <code>true</code> ili <code>false</code>.", f: [[PROD + ".html", ["[disabled]", "[routerLink]"]]] },
+    { celije: ["<code>(događaj)=\"metoda()\"</code>", "template → komponenta", "<code>(click)=\"sljedeca()\"</code>"], opis: "<b>Event binding</b> povezuje događaj u templateu s pozivom metode komponente. <code>$event</code> sadrži podatke o događaju.", f: [[PROD + ".html", ["(click)", "(ngSubmit)"]]] },
+    { celije: ["<code>[(ngModel)]=\"svojstvo\"</code>", "oba smjera", "<code>[(ngModel)]=\"pretraga\"</code>"], opis: "<b>Two-way binding</b> povezuje polje i svojstvo u oba smjera. <code>[ngModel]</code> prenosi vrijednost svojstva u polje, a <code>(ngModelChange)</code> prenosi unos u svojstvo. Zapis <code>[( )]</code> naziva se „banana u kutiji”. Za <code>ngModel</code> modul mora uvesti <code>FormsModule</code>.", f: [[PROD + ".html", ["[(ngModel)]"]], ["app/modules/admin/admin-module.ts", ["FormsModule"]]] },
+    { celije: ["<code>formControlName=\"name\"</code>", "oba smjera putem FormControl", "<code>formControlName=\"name\"</code>"], opis: "U reaktivnoj formi vezu koju inače uspostavlja <code>[(ngModel)]</code> ostvaruje <code>FormControl</code> u TypeScriptu. Vrijednost polja čita se pomoću <code>forma.getRawValue()</code>. Veza je dvosmjerna kao kod two-way bindinga, a model je sama forma.", f: [[UPS + ".html", ["[formGroup]", "formControlName"]], [UPS + ".ts", ["fb.group", "getRawValue"]]] },
+  ];
+  tabela($("#binding"), BIND, r => { $("#binding-opis").innerHTML = r.opis; pBind.pokazi(r.f); });
+
+  (function demo() {
+    let pretraga = "";
+    const inp = $("#dv-input"), mod = $("#dv-model"), log = $("#dv-log");
+    const zapisi = (t) => { const li = novi("li"); li.innerHTML = t; log.prepend(li); while (log.children.length > 4) log.lastChild.remove(); };
+    const prikazi = () => { mod.textContent = JSON.stringify(pretraga); };
+    inp.addEventListener("input", () => {
+      pretraga = inp.value; prikazi();
+      zapisi(`<b>(ngModelChange)</b> template → komponenta: <code>pretraga = ${JSON.stringify(pretraga)}</code>`);
+    });
+    const izKoda = (v) => { pretraga = v; prikazi(); inp.value = pretraga; zapisi(`<b>[ngModel]</b> komponenta → template: polje prikazuje <code>${JSON.stringify(pretraga)}</code>`); };
+    $("#dv-postavi").addEventListener("click", () => izKoda("dell"));
+    $("#dv-obrisi").addEventListener("click", () => izKoda(""));
+    prikazi();
+  })();
+
+  // ---------- slajd 5: fetch i HttpClient ----------
+  const FETCH = `async function ucitajKategorije(stranica) {
+  const url = new URL('https://localhost:7100/ProductCategories');
+  url.searchParams.set('paging.page', stranica);
+  url.searchParams.set('paging.pageSize', 20);
+
+  const token = localStorage.getItem('rs1.accessToken');
+  const odgovor = await fetch(url, {
+    headers: token ? { Authorization: \`Bearer \${token}\` } : {},
+    signal: kontroler.signal, // AbortController za otkazivanje
+  });
+
+  if (!odgovor.ok) {
+    // 400, 401, 404, 409, 500: Promise je ipak ispunjen
+    throw new Error(\`Greška \${odgovor.status}\`);
+  }
+  return await odgovor.json(); // JSON se čita ručno
+}
+
+// poziv
+ucitajKategorije(1)
+  .then((rezultat) => (kategorije = rezultat.items))
+  .catch((e) => (greska = e.message)); // i mrežna greška (TypeError)`;
+  const HTTP = `// servis
+list(request: ListProductCategoriesRequest): Observable<PageResult<ProductCategoryListItem>> {
+  let params = new HttpParams()
+    .set('paging.page', request.page)
+    .set('paging.pageSize', request.pageSize);
+  return this.http.get<PageResult<ProductCategoryListItem>>(this.baseUrl, { params });
+  // token dodaje authInterceptor
+}
+
+// komponenta
+this.api.list({ page: 1, pageSize: 100 }).subscribe({
+  next: (rezultat) => {
+    this.kategorije = rezultat.items; // tijelo je već objekat
+  },
+  error: (err: HttpErrorResponse) => {
+    this.greska = porukaGreske(err); // 4xx, 5xx i status 0
+  },
+});`;
+  const kodFetch = $("#kod-fetch"), kodHttp = $("#kod-http");
+  function oznaci(code, tekst, oznake) {
+    code.textContent = "";
+    tekst.split("\n").forEach(l => code.append(novi("span", { class: "l" + (oznake.some(o => l.includes(o)) ? " p" : "") }, l)));
+    const pre = code.parentElement, prvi = code.querySelector("span.l.p");
+    pre.scrollTop = prvi ? Math.max(0, prvi.offsetTop - 40) : 0;
+  }
+  const FE = [
+    { celije: ["Rezultat", "<code>Promise</code> daje jednu vrijednost. Zahtjev se šalje odmah.", "<code>Observable</code> šalje zahtjev tek pri pozivu <code>subscribe()</code>."], f: ["await fetch", ".then("], h: ["Observable<", ".subscribe("] },
+    { celije: ["JSON", "Ručno čitanje pomoću <code>await odgovor.json()</code>.", "Automatsko čitanje. Tip se zadaje pomoću <code>get&lt;T&gt;</code>."], f: ["odgovor.json()"], h: ["get<PageResult", "rezultat.items"] },
+    { celije: ["Greške 4xx i 5xx", "Promise se <b>ispunjava</b> i pri tim greškama. Obavezna je provjera <code>odgovor.ok</code>.", "U <code>error</code> stiže <code>HttpErrorResponse</code> sa statusom i tijelom greške."], f: ["odgovor.ok", "Promise je ipak", "throw new Error"], h: ["error:", "porukaGreske"] },
+    { celije: ["Mrežna greška", "<code>TypeError</code> u <code>catch</code>", "<code>error</code> sa <code>status === 0</code>"], f: [".catch("], h: ["status 0"] },
+    { celije: ["Parametri upita", "<code>URL</code> i <code>searchParams</code>", "<code>HttpParams</code> je nepromjenjiv. <code>set</code> vraća novi objekat."], f: ["searchParams"], h: ["HttpParams", ".set("] },
+    { celije: ["Token", "Dodaje se ručno pri svakom pozivu.", "Dodavanje tokena definiše se jednom u interceptoru za sve zahtjeve."], f: ["localStorage", "Authorization"], h: ["authInterceptor"] },
+    { celije: ["Otkazivanje", "<code>AbortController</code> i <code>signal</code>", "<code>unsubscribe()</code> ili <code>switchMap</code> (zadatak 4b)"], f: ["signal"], h: [".subscribe("] },
+  ];
+  tabela($("#fetch"), FE, r => { oznaci(kodFetch, FETCH, r.f); oznaci(kodHttp, HTTP, r.h); });
+
+  // ---------- slajd 6: interceptor ----------
+  const pInt = Pregled($("#pregled-int"));
+  const INTS = [
+    { k: "post_bez_tokena", naslov: znStatus(401) + "Korisnik nije prijavljen", mala: "auth.token je null",
+      i: "zahtjev bez izmjene", put: "k s h i a",
+      opis: "Bez tokena interceptor prosljeđuje zahtjev bez izmjena. API vraća <code>401</code>. U <code>catchError</code> interceptor briše token i preusmjerava korisnika na <code>/auth/login?returnUrl=…</code>. Nakon prijave korisnik se vraća na formu.",
+      f: [[INT, ["const token", "token && zaNasApi", "catchError((err", "err.status === 401", "router.navigate"]]] },
+    { k: "post_admin", naslov: znStatus(201) + "Prijavljen administrator", mala: "token iz localStorage",
+      i: "dodaje Authorization", put: "k s h i a",
+      opis: "<code>HttpRequest</code> je nepromjenjiv. Interceptor pomoću <code>req.clone({ setHeaders: … })</code> izrađuje i šalje kopiju zahtjeva. API vraća <code>201</code> i <code>{ id }</code>.",
+      f: [[INT, ["req.clone", "setHeaders", "return next(zahtjev)"]], ["app/app-module.ts", ["withInterceptors"]]] },
+    { k: "post_string", naslov: znStatus(403) + "Prijavljen korisnik bez administratorskih prava", mala: "token računa string",
+      i: "dodaje Authorization", put: "k s h i a",
+      opis: "Ako token pripada računu bez administratorskih prava, API vraća <code>403</code>. Interceptor preusmjerava samo pri statusu <code>401</code>. Pri statusu <code>403</code> greška se prosljeđuje komponenti, koja prikazuje poruku iz <code>porukaGreske</code>.",
+      f: [[INT, ["err.status === 401", "throwError"]], [ERR, ["403", "administratorska prava"]]] },
+  ];
+  birac($("#int-birac"), INTS, c => {
+    $("#int-opis").innerHTML = c.opis; httpBlokovi($("#int-http"), c.k); pInt.pokazi(c.f);
+    $("#tok-i").textContent = c.i; $("#tok-a").textContent = S[c.k].status + " " + STATUS[S[c.k].status];
+    document.querySelectorAll("#tok .cvor").forEach(n => n.classList.toggle("greska", n.dataset.c === "a" && S[c.k].status >= 400));
+  });
+
+  // ---------- slajd 7: servis ----------
+  const pSrv = Pregled($("#pregled-srv"));
+  const SRVS = [
+    { k: "lista", naslov: "<code>list(request)</code>", mala: "GET /ProductCategories", opis: "<code>HttpParams</code> sastavlja niz parametara upita <code>paging.page=…&amp;paging.pageSize=…</code>. Povratni tip je <code>Observable&lt;PageResult&lt;…&gt;&gt;</code>. Zahtjev se šalje tek kada komponenta pozove <code>subscribe</code>.", f: [[SRV, ["list(", "HttpParams", "paging.", "this.http.get<PageResult"]]] },
+    { k: "getbyid", naslov: "<code>getById(id)</code>", mala: "GET /ProductCategories/{id}", opis: "Metoda učitava podatke za formu za uređivanje. Endpoint zahtijeva prijavu i bez tokena vraća <code>401</code>.", f: [[SRV, ["getById", "this.http.get<ProductCategoryDetails>"]]] },
+    { k: "post_admin", naslov: "<code>create(podaci)</code>", mala: "POST /ProductCategories", opis: "Drugi argument metode <code>post</code> je tijelo zahtjeva. <code>HttpClient</code> ga pretvara u JSON i postavlja <code>Content-Type: application/json</code>. Odgovor <code>201</code> sadrži <code>{ id }</code>.", f: [[SRV, ["create(", "this.http.post"]]] },
+    { k: "put", naslov: "<code>update(id, podaci)</code>", mala: "PUT /ProductCategories/{id}", opis: "ID se šalje samo u ruti. Backend zanemaruje ID iz tijela zahtjeva (<code>[JsonIgnore]</code>) i preuzima ga iz rute. Odgovor <code>204</code> nema tijelo, pa je povratni tip <code>Observable&lt;void&gt;</code>.", f: [[SRV, ["update(", "this.http.put", "id je u ruti"]]] },
+    { k: "delete_nova", naslov: "<code>delete(id)</code>", mala: "DELETE /ProductCategories/{id}", opis: "Komponenta prije poziva traži potvrdu (<code>confirm</code>) i nakon uspješnog brisanja ponovo učitava listu.", f: [[SRV, ["delete(", "this.http.delete"]], [KAT + "product-categories.ts", ["confirm(", "api.delete", "this.ucitaj()"]]] },
+  ];
+  birac($("#srv-birac"), SRVS, c => { $("#srv-opis").innerHTML = c.opis; httpBlokovi($("#srv-http"), c.k); pSrv.pokazi(c.f); });
+
+  // ---------- slajd 8: prijava ----------
+  const pLog = Pregled($("#pregled-log"));
+  const LOGS = [
+    { naslov: "1. Forma", mala: "FormGroup s validatorima", opis: "<code>NonNullableFormBuilder</code> kreira <code>FormGroup</code> s dvije kontrole. Validatori primjenjuju ista pravila kao backend. Email je obavezan i mora biti ispravnog oblika, a lozinka mora imati najmanje 6 znakova.", f: [[LOGIN + ".ts", ["fb.group", "Validators."]], [LOGIN + ".html", ["[formGroup]", "formControlName", "hasError"]]] },
+    { k: "login_kratka", naslov: znStatus(400) + "2. Validacija na backendu", mala: "lozinka kraća od 6 znakova", opis: "Backend provodi vlastitu validaciju. Isti zahtjev poslan iz Swaggera vraća <code>400</code> s greškom za odgovarajuće polje. U formi provjera <code>forma.invalid</code> zaustavlja <code>prijava()</code> prije slanja zahtjeva.", f: [[LOGIN + ".ts", ["this.forma.invalid", "markAllAsTouched"]]] },
+    { k: "login_pogresna", naslov: znStatus(401) + "3. Pogrešna lozinka", mala: "poruka ispod forme", opis: "Za zahtjev na <code>/api/auth/login</code> interceptor preskače preusmjeravanje jer je korisnik već na formi za prijavu. Komponenta prikazuje poruku.", f: [[LOGIN + ".ts", ["err.status === 401"]], [INT, ["/api/auth/login"]]] },
+    { k: "login_admin", naslov: znStatus(200) + "4. Uspješna prijava", mala: "token u localStorage", opis: "<code>tap</code> upisuje <code>accessToken</code> u <code>localStorage</code>, a <code>map</code> komponenti vraća samo potvrdu uspješne prijave. Komponenta zatim otvara adresu iz <code>returnUrl</code>.", f: [[AUTH, ["this.http", "tap(", "localStorage.setItem", "map("]], [LOGIN + ".ts", ["returnUrl", "navigateByUrl"]]] },
+    { naslov: "5. Odjava", mala: "brisanje tokena", opis: "Odjava se svodi na brisanje tokena iz <code>localStorage</code>. Zaglavlje prikazuje dugme <code>Odjava</code> ili link <code>Prijava</code>, zavisno od vrijednosti <code>auth.prijavljen</code>.", f: [["app/app.ts", ["odjava()", "auth.odjava"]], ["app/app.html", ["auth.prijavljen"]], [AUTH, ["removeItem", "prijavljen"]]] },
+  ];
+  birac($("#log-birac"), LOGS, c => { $("#log-opis").innerHTML = c.opis; httpBlokovi($("#log-http"), c.k); pLog.pokazi(c.f); });
+
+  // ---------- slajd 9: forme ----------
+  const pTd = Pregled($("#pregled-td")), pRf = Pregled($("#pregled-rf"));
+  const FORME = [
+    { celije: ["Modul", "<code>FormsModule</code>", "<code>ReactiveFormsModule</code>"], opis: "Modul koji deklariše komponentu mora uvesti odgovarajući modul za forme. <code>AdminModule</code> uvozi oba.", td: [["app/modules/admin/admin-module.ts", ["FormsModule"]]], rf: [["app/modules/auth/auth-module.ts", ["ReactiveFormsModule"]]] },
+    { celije: ["Mjesto definicije modela", "svojstvo u komponenti, veza u templateu", "<code>FormGroup</code> u TypeScriptu"], opis: "Struktura reaktivne forme definiše se u kodu, a template se povezuje s tom strukturom.", td: [[PROD + ".ts", ["pretraga = ''"]], [PROD + ".html", ["[(ngModel)]"]]], rf: [[UPS + ".ts", ["fb.group", "name:", "isEnabled:"]], [UPS + ".html", ["[formGroup]"]]] },
+    { celije: ["Validacija", "atributi u HTML-u (<code>required</code>)", "<code>Validators</code> u kodu"], opis: "Validatori se zadaju uz kontrolu i lako se usklađuju s pravilima backenda. <code>Validators.maxLength(100)</code> odgovara pravilu <code>MaximumLength(100)</code>. Pretraga u starteru nema validaciju. U template-driven formi pravilo validacije može se zadati atributom polja, npr. <code>required</code>.", td: [[PROD + ".html", ["<input"]]], rf: [[UPS + ".ts", ["Validators.required", "Validators.maxLength"]]] },
+    { celije: ["Čitanje vrijednosti", "<code>this.pretraga</code>", "<code>this.forma.getRawValue()</code>"], opis: "<code>getRawValue()</code> vraća objekat istog oblika kao tijelo zahtjeva, pa se objekat prosljeđuje servisu bez prepisivanja polja.", td: [[PROD + ".ts", ["this.pretraga"]]], rf: [[UPS + ".ts", ["getRawValue"]]] },
+    { celije: ["Stanje", "ograničeno (<code>#f=\"ngForm\"</code>)", "<code>valid</code>, <code>touched</code>, <code>dirty</code>, <code>pending</code>"], opis: "Upsert forma u starteru ispod polja prikazuje trenutno stanje forme (<code>value</code>, <code>valid</code>, <code>touched</code> i <code>dirty</code>). Vrijednost <code>touched</code> postaje <code>true</code> kada polje izgubi fokus. Greške se prikazuju tek tada, čime se izbjegava označavanje polja crvenom bojom pri otvaranju forme.", td: [[PROD + ".html", ["ngSubmit"]]], rf: [[UPS + ".html", ["touched", "valid:"]]] },
+    { celije: ["Primjena", "jednostavno polje, npr. pretraga", "forme s validacijom, upsert forma, <code>FormArray</code> (zadatak 3)"], opis: "Starter koristi template-driven formu za pretragu proizvoda i reaktivne forme za prijavu i kategorije. Zadaci se rješavaju pomoću reaktivnih formi.", td: [[PROD + ".html", ["pretraga"]]], rf: [[LOGIN + ".ts", ["fb.group"]]] },
+  ];
+  tabela($("#forme"), FORME, r => { $("#forme-opis").innerHTML = r.opis; pTd.pokazi(r.td, "Template-driven"); pRf.pokazi(r.rf, "Reactive"); });
+
+  // ---------- slajd 10: upsert ----------
+  const pUps = Pregled($("#pregled-ups"));
+  const UPSS = [
+    { naslov: "1. Dvije rute za istu komponentu", mala: "add i :id/edit", opis: "Bez parametra <code>id</code> forma je prazna, a podaci se šalju zahtjevom <code>POST</code>. Ako je parametar prisutan, prvo se učitava kategorija.", f: [["app/modules/admin/admin-routing-module.ts", ["product-categories/add", "product-categories/:id/edit"]], [KAT + "product-categories.html", ["routerLink"]]] },
+    { k: "getbyid", naslov: znStatus(200) + "2. Učitavanje podataka za uređivanje", mala: "paramMap i patchValue", opis: "<code>ActivatedRoute.snapshot.paramMap.get('id')</code> vraća vrijednost kao tekst, koji se zatim pretvara u broj. <code>patchValue</code> popunjava formu podacima s API-ja.", f: [[UPS + ".ts", ["paramMap", "Number(", "getById", "patchValue"]]] },
+    { k: "post_admin", naslov: znStatus(201) + "3. Snimanje nove kategorije", mala: "id === null → create", opis: "Ista metoda <code>snimi()</code> bira metodu servisa prema vrijednosti <code>id</code>. Oba poziva vraćaju <code>Observable</code>, pa je ostatak koda zajednički.", f: [[UPS + ".ts", ["this.id === null", "this.api.create", "zahtjev.subscribe"]]] },
+    { k: "put", naslov: znStatus(204) + "4. Snimanje izmjena", mala: "update", opis: "<code>PUT</code> vraća <code>204</code> bez tijela. Nakon uspješne izmjene komponenta otvara listu, koja ponovo učitava podatke s API-ja.", f: [[UPS + ".ts", ["this.api.update", "router.navigate"]]] },
+    { k: "getbyid_poslije", naslov: znStatus(200) + "5. Provjera", mala: "GET nakon izmjene", opis: "Snimljeni odgovor na <code>GET</code> nakon izmjene potvrđuje novi naziv i vrijednost <code>isEnabled: false</code>.", f: [[KAT + "product-categories.ts", ["ucitaj()", "api.list"]]] },
+    { k: "delete_nova", naslov: znStatus(204) + "6. Brisanje iz liste", mala: "confirm i ponovno učitavanje", opis: "Brisanje se pokreće iz liste. Poruka o uspješnom brisanju čuva se u svojstvu <code>poruka</code>.", f: [[KAT + "product-categories.ts", ["obrisi(", "confirm(", "this.poruka"]], [KAT + "product-categories.html", ["obrisi(k)"]]] },
+  ];
+  birac($("#ups-birac"), UPSS, c => { $("#ups-opis").innerHTML = c.opis; httpBlokovi($("#ups-http"), c.k); pUps.pokazi(c.f); });
+
+  // ---------- slajd 11: greške ----------
+  const pGr = Pregled($("#pregled-gr"));
+  const GR = [
+    { k: "post_prazan", naslov: znStatus(400) + "Greške validacije", mala: "errors[] po poljima", opis: "<code>postaviGreskePolja</code> za svaki <code>errors[].field</code> pronalazi kontrolu istog naziva i postavlja grešku <code>server</code>. Template prikazuje grešku ispod polja. Nazivi kontrola zato moraju odgovarati nazivima polja u API-ju.", f: [[ERR, ["postaviGreskePolja", "forma.get(e.field)", "setErrors"]], [UPS + ".html", ["'server'"]]] },
+    { k: "post_bez_tokena", naslov: znStatus(401) + "Korisnik nije prijavljen", mala: "interceptor", opis: "Odgovor nema tijelo. Interceptor briše token i preusmjerava korisnika na prijavu uz <code>returnUrl</code>.", f: [[INT, ["err.status === 401", "returnUrl"]]] },
+    { k: "post_string", naslov: znStatus(403) + "Nedovoljna prava", mala: "poruka iz porukaGreske", opis: "Odgovor nema tijelo, pa <code>porukaGreske</code> vraća poruku za status <code>403</code>.", f: [[ERR, ["err.status === 403"]]] },
+    { k: "getbyid_nepostojeca", naslov: znStatus(404) + "Kategorija nije pronađena", mala: "message iz ErrorDto", opis: "Za rutu kao što je <code>/admin/product-categories/999/edit</code> komponenta prikazuje <code>message</code> iz odgovora backenda.", f: [[ERR, ["dto?.message"]], [UPS + ".ts", ["this.greska = porukaGreske"]]] },
+    { k: "post_duplikat", naslov: znStatus(409) + "Naziv već postoji", mala: "pravilo iz handlera", opis: "Pravilo koje zahtijeva pristup bazi podataka provjerava se samo na backendu. Frontend prikazuje poruku iznad dugmadi forme.", f: [[ERR, ["dto?.message"]], [UPS + ".html", ["greska"]]] },
+    { k: "delete_komponente", naslov: znStatus(409) + "Brisanje kategorije s proizvodima", mala: "poruka u listi", opis: "Koristi se ista funkcija <code>porukaGreske</code>, a poruka se prikazuje u listi kategorija.", f: [[KAT + "product-categories.ts", ["porukaGreske"]], [KAT + "product-categories.html", ["greska"]]] },
+    { naslov: "<span class=\"st s4\">0</span>Backend nije pokrenut", mala: "nema odgovora", opis: "Ako API ne radi ili certifikat nije prihvaćen, <code>HttpClient</code> prijavljuje grešku uz <code>status === 0</code>. Poruka upućuje korisnika da provjeri backend.", f: [[ERR, ["err.status === 0", "API nije dostupan"]]] },
+  ];
+  birac($("#gr-birac"), GR, c => { $("#gr-opis").innerHTML = c.opis; httpBlokovi($("#gr-http"), c.k); pGr.pokazi(c.f); });
+
+  // ---------- slajd 13: kontrolna lista ----------
+  const LISTA = [
+    ["Modeli u api-services", "Interfejsi s istim nazivima polja kao u DTO i command tipovima na backendu"],
+    ["Servis za resurs", "providedIn: 'root', inject(HttpClient) i adresa iz environment.apiUrl"],
+    ["Komponenta za listu", "Komanda ng g component, poziv subscribe s obradom next i error te prikaz učitavanja i greške"],
+    ["Upsert komponenta i dvije rute", "Rute add i :id/edit. Učitavanje i popunjavanje forme pomoću paramMap, getById i patchValue"],
+    ["Reaktivna forma", "Definicija forme pomoću fb.group, pravila u Validators usklađena s validatorom backenda i uvoz ReactiveFormsModule u modul"],
+    ["Snimanje", "forma.invalid → markAllAsTouched. Poziv create ili update, zatim router.navigate nakon uspješnog snimanja"],
+    ["Obrada grešaka", "porukaGreske za korisničku poruku i postaviGreskePolja za greške pri statusu 400"],
+    ["Provjera u web pregledniku", "Provjera metode, URL-a, zaglavlja Authorization, tijela i statusa putem F12 → Network"],
+    ["Commit", "Jedan commit po koraku na posebnoj grani"],
+  ];
+  const KLJUC = "rs1-v10-mini-lista";
+  let stanje = {}; try { stanje = JSON.parse(localStorage.getItem(KLJUC) || "{}"); } catch (e) {}
+  LISTA.forEach(([naslov, detalj], i) => {
+    const l = novi("label"), c = novi("input", { type: "checkbox" }), s = novi("span");
+    c.checked = !!stanje[i];
+    c.addEventListener("change", () => { stanje[i] = c.checked; try { localStorage.setItem(KLJUC, JSON.stringify(stanje)); } catch (e) {} });
+    s.append(document.createTextNode(naslov), novi("small", {}, detalj)); l.append(c, s); $("#lista").append(l);
+  });
+  Prezentacija("rs1-v10-forme-i-api", () => {});
+})();
+</script>
+<script>
+// Dugme „Kopiraj“ u svakom bloku koda (.kod s <pre>): mini-prezentacije i HTML prezentacije iz lib.js.
+// Tekst se uzima iz innerText, pa ostaju prelomi redova i kad su redovi <span> s display: block.
+(function () {
+  async function uClipboard(t) {
+    try { await navigator.clipboard.writeText(t); return true; }
+    catch (e) {
+      // rezerva kad Clipboard API nije dostupan (stariji web preglednik, stranica bez HTTPS-a)
+      const a = document.createElement("textarea");
+      a.value = t; a.setAttribute("readonly", ""); a.style.position = "fixed"; a.style.opacity = "0";
+      document.body.append(a); a.select();
+      let ok = false; try { ok = document.execCommand("copy"); } catch (e2) { ok = false; }
+      a.remove(); return ok;
+    }
+  }
+  function dodaj() {
+    document.querySelectorAll(".kod").forEach((k) => {
+      const pre = k.querySelector("pre");
+      if (!pre || k.querySelector(".kopiraj")) return;
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "kopiraj"; b.textContent = "Kopiraj"; b.setAttribute("aria-label", "Kopiraj kod");
+      b.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        const t = pre.innerText.replace(/ /g, " ").replace(/[ \t]+$/gm, "").replace(/\n+$/, "");
+        const ok = await uClipboard(t);
+        b.textContent = ok ? "Kopirano" : "Nije kopirano"; b.classList.toggle("ok", ok);
+        clearTimeout(b._t); b._t = setTimeout(() => { b.textContent = "Kopiraj"; b.classList.remove("ok"); }, 1500);
+      });
+      k.append(b);
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", dodaj); else dodaj();
+})();
+
+</script>
+</body>
+</html>

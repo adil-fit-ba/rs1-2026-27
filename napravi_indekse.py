@@ -126,6 +126,19 @@ def v07(p):
 GHFE = "https://github.com/adil-fit-ba/rs1-2026-27/tree/main/starter/Market.Frontend"
 
 
+def v10(p):
+    z = p + "v10-forme-i-api.html"
+    t = p + "v10-zadaci.html"
+    return ('  <p class="siva">Angular frontend uz gotov Market Backend iz vježbi 7 obuhvata servis za API, HttpClient i fetch, prijavu i interceptor te reaktivne forme. Zadaci slijede obrazac iz primjera s kategorijama, koji je u starteru riješen u cijelosti.</p>\n'
+      + grupa("1. Prezentacija", [
+        k(z, "Angular: forme i API", "Data binding i two-way binding, HttpClient i fetch, interceptor i token, servis za API, prijava, reaktivne forme, upsert forma kategorije i greške s backenda. Prezentacija ima 13 slajdova i uključuje snimljene odgovore API-ja.", "istaknuto"),
+        k(z + "#s2", "Pokretanje", "Backend se pokreće na portu 7100, a frontend na portu 4200. CORS u backendu dozvoljava samo http://localhost:4200.")])
+      + grupa("2. Starter", [
+        k(p + "V10-forme-i-api-starter.zip", "Starter (ZIP)", "Market Backend iz vježbi 7 (bez izmjena) i Angular projekat rs1-v10 s primjerom kategorija. ZIP se raspakuje u folder s kratkom putanjom (npr. C:\\RS1\\V10). U folderu rs1-v10 izvršavaju se komande npm ci i npx ng serve.", "istaknuto")])
+      + grupa("3. Zadaci", [
+        k(t, "Postavka zadataka", "Promocije (bez stranog ključa), proizvodi (FK) i narudžba sa stavkama (FormArray). Dodatni zadaci obuhvataju guard, asinhroni validator te uključivanje i isključivanje kategorije.", "istaknuto"),
+        k(z + "#s13", "Kontrolna lista", "Redoslijed koraka za izradu nove CRUD funkcionalnosti u frontendu.")]))
+
 def v09(p):
     z = p + "v09-uvod-u-angular.html"
     return ('  <p class="siva">Uvod u Angular uz Node.js, npm i Angular CLI 21, s primjerima komponente, data bindinga, @if i @for, pipe-ova i prijenosa tajmera iz JavaScripta u Angular. '
@@ -412,6 +425,7 @@ print("vjezbe-05/samostalne-vjezbe.html")
 
 uvod = '  <p class="siva">Stranice rade u web pregledniku, bez instalacije. Prezentacije se listaju strelicama ← →; opcija „Čitanje“ prikazuje sve slajdove na jednoj stranici.</p>\n'
 tijelo = ('  <h1>Razvoj softvera I: materijali s vježbi</h1>\n' + uvod
+          + '  <h2>Vježbe 10 (16.12.2026.): Angular forme i API</h2>\n' + v10("vjezbe-10/")
           + '  <h2>Vježbe 9 (09.12.2026.): uvod u Angular</h2>\n' + v09("vjezbe-09/")
           + '  <h2>Probni parcijalni 2 (26.11.2026.): nabavka robe</h2>\n' + probni2("probni-parcijalni-2/")
           + '  <h2>Probni parcijalni: povrat robe (CRUD + stavke)</h2>\n' + probni("probni-parcijalni/")
