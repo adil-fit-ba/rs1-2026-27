@@ -134,7 +134,8 @@ def v11(p):
       + grupa("2. Zadaci", [
         k(t, "Postavka", "Izrada forme za promocije korak po korak (servis, rute, reaktivna forma, snimanje, brisanje i prikaz grešaka 400 i 409) te samostalni zadatak „kursevi valuta”.", "istaknuto"),
         k(t + "#4-samostalno-kursevi-valuta-strani-kljuc", "Kursevi valuta", "Lista s pagingom, dodavanje kursa odabirom valute iz padajuće liste (strani ključ) i brisanje kursa. Izmjena kursa nije predviđena, pa se upsert forma ne koristi."),
-        k("vjezbe-10/v10-forme-i-api.html#s7", "Prezentacija iz vježbi 10", "Slajdovi o servisu za API, prijavi, reaktivnim formama, upsert formi i prikazu grešaka s backenda.")]))
+        k("vjezbe-10/v10-forme-i-api.html#s7", "Prezentacija iz vježbi 10", "Slajdovi o servisu za API, prijavi, reaktivnim formama, upsert formi i prikazu grešaka s backenda."),
+        k(p + "V11-dodavanje-izmjena-brisanje-rjesenje.zip", "Rješenje (ZIP)", "Projekat rs1-v11-rjesenje obuhvata formu za dodavanje, izmjenu i brisanje promocija te listu kurseva valuta s pagingom i filterom po valuti. Kursevi valuta mogu se dodavati i brisati. Nakon raspakivanja izvršavaju se komande npm ci i npx ng serve. Market Backend iz polaznog projekta mora biti pokrenut.")]))
 
 def v10(p):
     z = p + "v10-forme-i-api.html"
