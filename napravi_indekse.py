@@ -126,6 +126,16 @@ def v07(p):
 GHFE = "https://github.com/adil-fit-ba/rs1-2026-27/tree/main/starter/Market.Frontend"
 
 
+def v11(p):
+    t = p + "v11-zadaci.html"
+    return ('  <p class="siva">' + "Lista promocija iz vježbi 10 dopunjava se formom za dodavanje i izmjenu te mogućnošću brisanja, čime se zaokružuje CRUD. Dodaje se i prikaz grešaka s backenda. Zatim slijedi samostalni zadatak „kursevi valuta”. Polazni projekat odgovara stanju na kraju vježbi 10." + '</p>\n'
+      + grupa("1. Polazni projekat", [
+        k(p + "V11-dodavanje-izmjena-brisanje-polazni.zip", "Polazni projekat (ZIP)", "Market Backend iz vježbi 7 (bez izmjena) i Angular projekat rs1-v11 kao starter s listom promocija iz vježbi 10. ZIP se raspakuje u folder s kratkom putanjom (npr. C:\\RS1\\V11). U folderu rs1-v11 izvršavaju se komande npm ci i npx ng serve.", "istaknuto")])
+      + grupa("2. Zadaci", [
+        k(t, "Postavka", "Izrada forme za promocije korak po korak (servis, rute, reaktivna forma, snimanje, brisanje i prikaz grešaka 400 i 409) te samostalni zadatak „kursevi valuta”.", "istaknuto"),
+        k(t + "#4-samostalno-kursevi-valuta-strani-kljuc", "Kursevi valuta", "Lista s pagingom, dodavanje kursa odabirom valute iz padajuće liste (strani ključ) i brisanje kursa. Izmjena kursa nije predviđena, pa se upsert forma ne koristi."),
+        k("vjezbe-10/v10-forme-i-api.html#s7", "Prezentacija iz vježbi 10", "Slajdovi o servisu za API, prijavi, reaktivnim formama, upsert formi i prikazu grešaka s backenda.")]))
+
 def v10(p):
     z = p + "v10-forme-i-api.html"
     t = p + "v10-zadaci.html"
@@ -426,6 +436,7 @@ print("vjezbe-05/samostalne-vjezbe.html")
 
 uvod = '  <p class="siva">Stranice rade u web pregledniku, bez instalacije. Prezentacije se listaju strelicama ← →; opcija „Čitanje“ prikazuje sve slajdove na jednoj stranici.</p>\n'
 tijelo = ('  <h1>Razvoj softvera I: materijali s vježbi</h1>\n' + uvod
+          + '  <h2>Vježbe 11 (23.12.2026.): dodavanje, izmjena i brisanje</h2>\n' + v11("vjezbe-11/")
           + '  <h2>Vježbe 10 (16.12.2026.): Angular forme i API</h2>\n' + v10("vjezbe-10/")
           + '  <h2>Vježbe 9 (09.12.2026.): uvod u Angular</h2>\n' + v09("vjezbe-09/")
           + '  <h2>Probni parcijalni 2 (26.11.2026.): nabavka robe</h2>\n' + probni2("probni-parcijalni-2/")
