@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="bs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vježbe 12: roditelj i stavke</title>
+<style>
+:root {
+  --bg: #ffffff; --fg: #1f2328; --muted: #59636e; --line: #d1d9e0; --soft: #f6f8fa;
+  --accent: #1f6feb; --code-bg: #f6f8fa; --note-bg: #eef6ff; --note-line: #9cc4ff;
+  --th-bg: #eef2f6; --card: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1117; --fg: #e6edf3; --muted: #9198a1; --line: #30363d; --soft: #161b22;
+    --accent: #4493f8; --code-bg: #161b22; --note-bg: #0f2742; --note-line: #2f6fbd;
+    --th-bg: #1c2330; --card: #ffffff;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1117; --fg: #e6edf3; --muted: #9198a1; --line: #30363d; --soft: #161b22;
+  --accent: #4493f8; --code-bg: #161b22; --note-bg: #0f2742; --note-line: #2f6fbd;
+  --th-bg: #1c2330; --card: #ffffff;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 16px; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.6 "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif; }
+.layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); max-width: 1200px; margin: 0 auto; }
+nav.toc { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto;
+  padding: 28px 18px 28px 20px; border-right: 1px solid var(--line); font-size: 14px; }
+nav.toc .toc-title { font-weight: 600; margin: 0 0 10px; }
+nav.toc ul { list-style: none; padding: 0; margin: 0; }
+nav.toc li { margin: 2px 0; }
+nav.toc li.h3 { padding-left: 14px; font-size: 13px; }
+nav.toc a { color: var(--muted); text-decoration: none; display: block; padding: 2px 6px; border-radius: 6px; }
+nav.toc a:hover { color: var(--fg); background: var(--soft); }
+nav.toc a.active { color: var(--accent); background: var(--soft); }
+main { padding: 28px 40px 80px; min-width: 0; }
+header.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+h1 { font-size: 30px; line-height: 1.25; margin: 0 0 6px; }
+.subtitle { color: var(--muted); margin: 0 0 24px; }
+h2 { font-size: 23px; margin: 44px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+h3 { font-size: 18.5px; margin: 32px 0 8px; }
+h4 { font-size: 16.5px; margin: 24px 0 6px; }
+p, ul, ol { margin: 8px 0 12px; }
+li { margin: 4px 0; }
+a { color: var(--accent); }
+code { font-family: "Cascadia Code", Consolas, "SFMono-Regular", Menlo, monospace; font-size: 0.88em;
+  background: var(--soft); border: 1px solid var(--line); border-radius: 5px; padding: 0.05em 0.35em; }
+:not(pre) > code { overflow-wrap: anywhere; }
+.code { margin: 12px 0 16px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--code-bg); }
+.code-head { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 6px 10px 6px 14px; border-bottom: 1px solid var(--line); background: var(--soft); font-size: 13px; }
+.code-head .file { font-family: "Cascadia Code", Consolas, monospace; font-weight: 600; }
+.code-head .muted { color: var(--muted); font-weight: 500; font-family: inherit; }
+button.copy { font: inherit; font-size: 12.5px; color: var(--fg); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 6px; padding: 3px 10px; cursor: pointer; }
+button.copy:hover { border-color: var(--accent); }
+.code pre { margin: 0; padding: 12px 14px; overflow-x: auto; }
+.code .hl, .code .hl span { background: transparent !important; }
+.code pre code { background: none; border: 0; padding: 0; font-size: 13.5px; line-height: 1.5; }
+.note { margin: 14px 0; padding: 10px 14px; background: var(--note-bg); border-left: 4px solid var(--note-line); border-radius: 6px; }
+.table-wrap { overflow-x: auto; margin: 12px 0 18px; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
+th { background: var(--th-bg); }
+figure.diagram { margin: 16px 0 20px; padding: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+figure.diagram svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+figure.diagram figcaption { color: #59636e; font-size: 13px; text-align: center; margin-top: 6px; }
+button.theme { font: inherit; font-size: 13px; color: var(--fg); background: var(--soft); border: 1px solid var(--line);
+  border-radius: 8px; padding: 5px 10px; cursor: pointer; white-space: nowrap; }
+.menu-btn { display: none; }
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.hl .hll { background-color: #ffffcc }
+.hl { background: #f8f8f8; }
+.hl .c { color: #3D7B7B; font-style: italic } /* Comment */
+.hl .err { border: 1px solid #F00 } /* Error */
+.hl .k { color: #008000; font-weight: bold } /* Keyword */
+.hl .o { color: #666 } /* Operator */
+.hl .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.hl .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.hl .cp { color: #9C6500 } /* Comment.Preproc */
+.hl .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.hl .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.hl .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.hl .gd { color: #A00000 } /* Generic.Deleted */
+.hl .ge { font-style: italic } /* Generic.Emph */
+.hl .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.hl .gr { color: #E40000 } /* Generic.Error */
+.hl .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.hl .gi { color: #008400 } /* Generic.Inserted */
+.hl .go { color: #717171 } /* Generic.Output */
+.hl .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.hl .gs { font-weight: bold } /* Generic.Strong */
+.hl .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.hl .gt { color: #04D } /* Generic.Traceback */
+.hl .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.hl .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.hl .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.hl .kp { color: #008000 } /* Keyword.Pseudo */
+.hl .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.hl .kt { color: #B00040 } /* Keyword.Type */
+.hl .m { color: #666 } /* Literal.Number */
+.hl .s { color: #BA2121 } /* Literal.String */
+.hl .na { color: #687822 } /* Name.Attribute */
+.hl .nb { color: #008000 } /* Name.Builtin */
+.hl .nc { color: #00F; font-weight: bold } /* Name.Class */
+.hl .no { color: #800 } /* Name.Constant */
+.hl .nd { color: #A2F } /* Name.Decorator */
+.hl .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.hl .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.hl .nf { color: #00F } /* Name.Function */
+.hl .nl { color: #767600 } /* Name.Label */
+.hl .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.hl .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.hl .nv { color: #19177C } /* Name.Variable */
+.hl .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.hl .w { color: #BBB } /* Text.Whitespace */
+.hl .mb { color: #666 } /* Literal.Number.Bin */
+.hl .mf { color: #666 } /* Literal.Number.Float */
+.hl .mh { color: #666 } /* Literal.Number.Hex */
+.hl .mi { color: #666 } /* Literal.Number.Integer */
+.hl .mo { color: #666 } /* Literal.Number.Oct */
+.hl .sa { color: #BA2121 } /* Literal.String.Affix */
+.hl .sb { color: #BA2121 } /* Literal.String.Backtick */
+.hl .sc { color: #BA2121 } /* Literal.String.Char */
+.hl .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.hl .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.hl .s2 { color: #BA2121 } /* Literal.String.Double */
+.hl .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.hl .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.hl .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.hl .sx { color: #008000 } /* Literal.String.Other */
+.hl .sr { color: #A45A77 } /* Literal.String.Regex */
+.hl .s1 { color: #BA2121 } /* Literal.String.Single */
+.hl .ss { color: #19177C } /* Literal.String.Symbol */
+.hl .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.hl .fm { color: #00F } /* Name.Function.Magic */
+.hl .vc { color: #19177C } /* Name.Variable.Class */
+.hl .vg { color: #19177C } /* Name.Variable.Global */
+.hl .vi { color: #19177C } /* Name.Variable.Instance */
+.hl .vm { color: #19177C } /* Name.Variable.Magic */
+.hl .il { color: #666 } /* Literal.Number.Integer.Long */
+@media (prefers-color-scheme: dark) {
+pre { line-height: 125%; }
+td.linenos .normal { color: #6e7681; background-color: #0d1117; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: #6e7681; background-color: #0d1117; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #e6edf3; background-color: #6e7681; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #e6edf3; background-color: #6e7681; padding-left: 5px; padding-right: 5px; }
+:root:not([data-theme=light]) .hl .hll { background-color: #6e7681 }
+:root:not([data-theme=light]) .hl { background: #0d1117; color: #E6EDF3 }
+:root:not([data-theme=light]) .hl .c { color: #8B949E; font-style: italic } /* Comment */
+:root:not([data-theme=light]) .hl .err { color: #F85149 } /* Error */
+:root:not([data-theme=light]) .hl .esc { color: #E6EDF3 } /* Escape */
+:root:not([data-theme=light]) .hl .g { color: #E6EDF3 } /* Generic */
+:root:not([data-theme=light]) .hl .k { color: #FF7B72 } /* Keyword */
+:root:not([data-theme=light]) .hl .l { color: #A5D6FF } /* Literal */
+:root:not([data-theme=light]) .hl .n { color: #E6EDF3 } /* Name */
+:root:not([data-theme=light]) .hl .o { color: #FF7B72; font-weight: bold } /* Operator */
+:root:not([data-theme=light]) .hl .x { color: #E6EDF3 } /* Other */
+:root:not([data-theme=light]) .hl .p { color: #E6EDF3 } /* Punctuation */
+:root:not([data-theme=light]) .hl .ch { color: #8B949E; font-style: italic } /* Comment.Hashbang */
+:root:not([data-theme=light]) .hl .cm { color: #8B949E; font-style: italic } /* Comment.Multiline */
+:root:not([data-theme=light]) .hl .cp { color: #8B949E; font-weight: bold; font-style: italic } /* Comment.Preproc */
+:root:not([data-theme=light]) .hl .cpf { color: #8B949E; font-style: italic } /* Comment.PreprocFile */
+:root:not([data-theme=light]) .hl .c1 { color: #8B949E; font-style: italic } /* Comment.Single */
+:root:not([data-theme=light]) .hl .cs { color: #8B949E; font-weight: bold; font-style: italic } /* Comment.Special */
+:root:not([data-theme=light]) .hl .gd { color: #FFA198; background-color: #490202 } /* Generic.Deleted */
+:root:not([data-theme=light]) .hl .ge { color: #E6EDF3; font-style: italic } /* Generic.Emph */
+:root:not([data-theme=light]) .hl .ges { color: #E6EDF3; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+:root:not([data-theme=light]) .hl .gr { color: #FFA198 } /* Generic.Error */
+:root:not([data-theme=light]) .hl .gh { color: #79C0FF; font-weight: bold } /* Generic.Heading */
+:root:not([data-theme=light]) .hl .gi { color: #56D364; background-color: #0F5323 } /* Generic.Inserted */
+:root:not([data-theme=light]) .hl .go { color: #8B949E } /* Generic.Output */
+:root:not([data-theme=light]) .hl .gp { color: #8B949E } /* Generic.Prompt */
+:root:not([data-theme=light]) .hl .gs { color: #E6EDF3; font-weight: bold } /* Generic.Strong */
+:root:not([data-theme=light]) .hl .gu { color: #79C0FF } /* Generic.Subheading */
+:root:not([data-theme=light]) .hl .gt { color: #FF7B72 } /* Generic.Traceback */
+:root:not([data-theme=light]) .hl .g-Underline { color: #E6EDF3; text-decoration: underline } /* Generic.Underline */
+:root:not([data-theme=light]) .hl .kc { color: #79C0FF } /* Keyword.Constant */
+:root:not([data-theme=light]) .hl .kd { color: #FF7B72 } /* Keyword.Declaration */
+:root:not([data-theme=light]) .hl .kn { color: #FF7B72 } /* Keyword.Namespace */
+:root:not([data-theme=light]) .hl .kp { color: #79C0FF } /* Keyword.Pseudo */
+:root:not([data-theme=light]) .hl .kr { color: #FF7B72 } /* Keyword.Reserved */
+:root:not([data-theme=light]) .hl .kt { color: #FF7B72 } /* Keyword.Type */
+:root:not([data-theme=light]) .hl .ld { color: #79C0FF } /* Literal.Date */
+:root:not([data-theme=light]) .hl .m { color: #A5D6FF } /* Literal.Number */
+:root:not([data-theme=light]) .hl .s { color: #A5D6FF } /* Literal.String */
+:root:not([data-theme=light]) .hl .na { color: #E6EDF3 } /* Name.Attribute */
+:root:not([data-theme=light]) .hl .nb { color: #E6EDF3 } /* Name.Builtin */
+:root:not([data-theme=light]) .hl .nc { color: #F0883E; font-weight: bold } /* Name.Class */
+:root:not([data-theme=light]) .hl .no { color: #79C0FF; font-weight: bold } /* Name.Constant */
+:root:not([data-theme=light]) .hl .nd { color: #D2A8FF; font-weight: bold } /* Name.Decorator */
+:root:not([data-theme=light]) .hl .ni { color: #FFA657 } /* Name.Entity */
+:root:not([data-theme=light]) .hl .ne { color: #F0883E; font-weight: bold } /* Name.Exception */
+:root:not([data-theme=light]) .hl .nf { color: #D2A8FF; font-weight: bold } /* Name.Function */
+:root:not([data-theme=light]) .hl .nl { color: #79C0FF; font-weight: bold } /* Name.Label */
+:root:not([data-theme=light]) .hl .nn { color: #FF7B72 } /* Name.Namespace */
+:root:not([data-theme=light]) .hl .nx { color: #E6EDF3 } /* Name.Other */
+:root:not([data-theme=light]) .hl .py { color: #79C0FF } /* Name.Property */
+:root:not([data-theme=light]) .hl .nt { color: #7EE787 } /* Name.Tag */
+:root:not([data-theme=light]) .hl .nv { color: #79C0FF } /* Name.Variable */
+:root:not([data-theme=light]) .hl .ow { color: #FF7B72; font-weight: bold } /* Operator.Word */
+:root:not([data-theme=light]) .hl .pm { color: #E6EDF3 } /* Punctuation.Marker */
+:root:not([data-theme=light]) .hl .w { color: #6E7681 } /* Text.Whitespace */
+:root:not([data-theme=light]) .hl .mb { color: #A5D6FF } /* Literal.Number.Bin */
+:root:not([data-theme=light]) .hl .mf { color: #A5D6FF } /* Literal.Number.Float */
+:root:not([data-theme=light]) .hl .mh { color: #A5D6FF } /* Literal.Number.Hex */
+:root:not([data-theme=light]) .hl .mi { color: #A5D6FF } /* Literal.Number.Integer */
+:root:not([data-theme=light]) .hl .mo { color: #A5D6FF } /* Literal.Number.Oct */
+:root:not([data-theme=light]) .hl .sa { color: #79C0FF } /* Literal.String.Affix */
+:root:not([data-theme=light]) .hl .sb { color: #A5D6FF } /* Literal.String.Backtick */
+:root:not([data-theme=light]) .hl .sc { color: #A5D6FF } /* Literal.String.Char */
+:root:not([data-theme=light]) .hl .dl { color: #79C0FF } /* Literal.String.Delimiter */
+:root:not([data-theme=light]) .hl .sd { color: #A5D6FF } /* Literal.String.Doc */
+:root:not([data-theme=light]) .hl .s2 { color: #A5D6FF } /* Literal.String.Double */
+:root:not([data-theme=light]) .hl .se { color: #79C0FF } /* Literal.String.Escape */
+:root:not([data-theme=light]) .hl .sh { color: #79C0FF } /* Literal.String.Heredoc */
+:root:not([data-theme=light]) .hl .si { color: #A5D6FF } /* Literal.String.Interpol */
+:root:not([data-theme=light]) .hl .sx { color: #A5D6FF } /* Literal.String.Other */
+:root:not([data-theme=light]) .hl .sr { color: #79C0FF } /* Literal.String.Regex */
+:root:not([data-theme=light]) .hl .s1 { color: #A5D6FF } /* Literal.String.Single */
+:root:not([data-theme=light]) .hl .ss { color: #A5D6FF } /* Literal.String.Symbol */
+:root:not([data-theme=light]) .hl .bp { color: #E6EDF3 } /* Name.Builtin.Pseudo */
+:root:not([data-theme=light]) .hl .fm { color: #D2A8FF; font-weight: bold } /* Name.Function.Magic */
+:root:not([data-theme=light]) .hl .vc { color: #79C0FF } /* Name.Variable.Class */
+:root:not([data-theme=light]) .hl .vg { color: #79C0FF } /* Name.Variable.Global */
+:root:not([data-theme=light]) .hl .vi { color: #79C0FF } /* Name.Variable.Instance */
+:root:not([data-theme=light]) .hl .vm { color: #79C0FF } /* Name.Variable.Magic */
+:root:not([data-theme=light]) .hl .il { color: #A5D6FF } /* Literal.Number.Integer.Long */
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: #6e7681; background-color: #0d1117; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: #6e7681; background-color: #0d1117; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #e6edf3; background-color: #6e7681; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #e6edf3; background-color: #6e7681; padding-left: 5px; padding-right: 5px; }
+:root[data-theme=dark] .hl .hll { background-color: #6e7681 }
+:root[data-theme=dark] .hl { background: #0d1117; color: #E6EDF3 }
+:root[data-theme=dark] .hl .c { color: #8B949E; font-style: italic } /* Comment */
+:root[data-theme=dark] .hl .err { color: #F85149 } /* Error */
+:root[data-theme=dark] .hl .esc { color: #E6EDF3 } /* Escape */
+:root[data-theme=dark] .hl .g { color: #E6EDF3 } /* Generic */
+:root[data-theme=dark] .hl .k { color: #FF7B72 } /* Keyword */
+:root[data-theme=dark] .hl .l { color: #A5D6FF } /* Literal */
+:root[data-theme=dark] .hl .n { color: #E6EDF3 } /* Name */
+:root[data-theme=dark] .hl .o { color: #FF7B72; font-weight: bold } /* Operator */
+:root[data-theme=dark] .hl .x { color: #E6EDF3 } /* Other */
+:root[data-theme=dark] .hl .p { color: #E6EDF3 } /* Punctuation */
+:root[data-theme=dark] .hl .ch { color: #8B949E; font-style: italic } /* Comment.Hashbang */
+:root[data-theme=dark] .hl .cm { color: #8B949E; font-style: italic } /* Comment.Multiline */
+:root[data-theme=dark] .hl .cp { color: #8B949E; font-weight: bold; font-style: italic } /* Comment.Preproc */
+:root[data-theme=dark] .hl .cpf { color: #8B949E; font-style: italic } /* Comment.PreprocFile */
+:root[data-theme=dark] .hl .c1 { color: #8B949E; font-style: italic } /* Comment.Single */
+:root[data-theme=dark] .hl .cs { color: #8B949E; font-weight: bold; font-style: italic } /* Comment.Special */
+:root[data-theme=dark] .hl .gd { color: #FFA198; background-color: #490202 } /* Generic.Deleted */
+:root[data-theme=dark] .hl .ge { color: #E6EDF3; font-style: italic } /* Generic.Emph */
+:root[data-theme=dark] .hl .ges { color: #E6EDF3; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+:root[data-theme=dark] .hl .gr { color: #FFA198 } /* Generic.Error */
+:root[data-theme=dark] .hl .gh { color: #79C0FF; font-weight: bold } /* Generic.Heading */
+:root[data-theme=dark] .hl .gi { color: #56D364; background-color: #0F5323 } /* Generic.Inserted */
+:root[data-theme=dark] .hl .go { color: #8B949E } /* Generic.Output */
+:root[data-theme=dark] .hl .gp { color: #8B949E } /* Generic.Prompt */
+:root[data-theme=dark] .hl .gs { color: #E6EDF3; font-weight: bold } /* Generic.Strong */
+:root[data-theme=dark] .hl .gu { color: #79C0FF } /* Generic.Subheading */
+:root[data-theme=dark] .hl .gt { color: #FF7B72 } /* Generic.Traceback */
+:root[data-theme=dark] .hl .g-Underline { color: #E6EDF3; text-decoration: underline } /* Generic.Underline */
+:root[data-theme=dark] .hl .kc { color: #79C0FF } /* Keyword.Constant */
+:root[data-theme=dark] .hl .kd { color: #FF7B72 } /* Keyword.Declaration */
+:root[data-theme=dark] .hl .kn { color: #FF7B72 } /* Keyword.Namespace */
+:root[data-theme=dark] .hl .kp { color: #79C0FF } /* Keyword.Pseudo */
+:root[data-theme=dark] .hl .kr { color: #FF7B72 } /* Keyword.Reserved */
+:root[data-theme=dark] .hl .kt { color: #FF7B72 } /* Keyword.Type */
+:root[data-theme=dark] .hl .ld { color: #79C0FF } /* Literal.Date */
+:root[data-theme=dark] .hl .m { color: #A5D6FF } /* Literal.Number */
+:root[data-theme=dark] .hl .s { color: #A5D6FF } /* Literal.String */
+:root[data-theme=dark] .hl .na { color: #E6EDF3 } /* Name.Attribute */
+:root[data-theme=dark] .hl .nb { color: #E6EDF3 } /* Name.Builtin */
+:root[data-theme=dark] .hl .nc { color: #F0883E; font-weight: bold } /* Name.Class */
+:root[data-theme=dark] .hl .no { color: #79C0FF; font-weight: bold } /* Name.Constant */
+:root[data-theme=dark] .hl .nd { color: #D2A8FF; font-weight: bold } /* Name.Decorator */
+:root[data-theme=dark] .hl .ni { color: #FFA657 } /* Name.Entity */
+:root[data-theme=dark] .hl .ne { color: #F0883E; font-weight: bold } /* Name.Exception */
+:root[data-theme=dark] .hl .nf { color: #D2A8FF; font-weight: bold } /* Name.Function */
+:root[data-theme=dark] .hl .nl { color: #79C0FF; font-weight: bold } /* Name.Label */
+:root[data-theme=dark] .hl .nn { color: #FF7B72 } /* Name.Namespace */
+:root[data-theme=dark] .hl .nx { color: #E6EDF3 } /* Name.Other */
+:root[data-theme=dark] .hl .py { color: #79C0FF } /* Name.Property */
+:root[data-theme=dark] .hl .nt { color: #7EE787 } /* Name.Tag */
+:root[data-theme=dark] .hl .nv { color: #79C0FF } /* Name.Variable */
+:root[data-theme=dark] .hl .ow { color: #FF7B72; font-weight: bold } /* Operator.Word */
+:root[data-theme=dark] .hl .pm { color: #E6EDF3 } /* Punctuation.Marker */
+:root[data-theme=dark] .hl .w { color: #6E7681 } /* Text.Whitespace */
+:root[data-theme=dark] .hl .mb { color: #A5D6FF } /* Literal.Number.Bin */
+:root[data-theme=dark] .hl .mf { color: #A5D6FF } /* Literal.Number.Float */
+:root[data-theme=dark] .hl .mh { color: #A5D6FF } /* Literal.Number.Hex */
+:root[data-theme=dark] .hl .mi { color: #A5D6FF } /* Literal.Number.Integer */
+:root[data-theme=dark] .hl .mo { color: #A5D6FF } /* Literal.Number.Oct */
+:root[data-theme=dark] .hl .sa { color: #79C0FF } /* Literal.String.Affix */
+:root[data-theme=dark] .hl .sb { color: #A5D6FF } /* Literal.String.Backtick */
+:root[data-theme=dark] .hl .sc { color: #A5D6FF } /* Literal.String.Char */
+:root[data-theme=dark] .hl .dl { color: #79C0FF } /* Literal.String.Delimiter */
+:root[data-theme=dark] .hl .sd { color: #A5D6FF } /* Literal.String.Doc */
+:root[data-theme=dark] .hl .s2 { color: #A5D6FF } /* Literal.String.Double */
+:root[data-theme=dark] .hl .se { color: #79C0FF } /* Literal.String.Escape */
+:root[data-theme=dark] .hl .sh { color: #79C0FF } /* Literal.String.Heredoc */
+:root[data-theme=dark] .hl .si { color: #A5D6FF } /* Literal.String.Interpol */
+:root[data-theme=dark] .hl .sx { color: #A5D6FF } /* Literal.String.Other */
+:root[data-theme=dark] .hl .sr { color: #79C0FF } /* Literal.String.Regex */
+:root[data-theme=dark] .hl .s1 { color: #A5D6FF } /* Literal.String.Single */
+:root[data-theme=dark] .hl .ss { color: #A5D6FF } /* Literal.String.Symbol */
+:root[data-theme=dark] .hl .bp { color: #E6EDF3 } /* Name.Builtin.Pseudo */
+:root[data-theme=dark] .hl .fm { color: #D2A8FF; font-weight: bold } /* Name.Function.Magic */
+:root[data-theme=dark] .hl .vc { color: #79C0FF } /* Name.Variable.Class */
+:root[data-theme=dark] .hl .vg { color: #79C0FF } /* Name.Variable.Global */
+:root[data-theme=dark] .hl .vi { color: #79C0FF } /* Name.Variable.Instance */
+:root[data-theme=dark] .hl .vm { color: #79C0FF } /* Name.Variable.Magic */
+:root[data-theme=dark] .hl .il { color: #A5D6FF } /* Literal.Number.Integer.Long */
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  nav.toc { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 12px 16px; display: none; }
+  nav.toc.open { display: block; }
+  .menu-btn { display: inline-block; }
+  main { padding: 16px 16px 60px; }
+  h1 { font-size: 25px; }
+}
+@media print {
+  nav.toc, button.copy, button.theme, .menu-btn { display: none !important; }
+  .layout { display: block; }
+  main { padding: 0; }
+  .code, figure.diagram, table { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc"><p class="toc-title">Sadržaj</p><ul><li class="h2"><a href="#1-pokretanje-polaznog-projekta">1. Pokretanje polaznog projekta</a></li><li class="h2"><a href="#2-polaziste">2. Polazište</a></li><li class="h2"><a href="#3-na-casu-nova-narudzba">3. Na času: nova narudžba</a></li><li class="h2"><a href="#4-samostalno-novi-paket-proizvoda">4. Samostalno: novi paket proizvoda</a></li><li class="h2"><a href="#5-dodatno">5. Dodatno</a></li><li class="h2"><a href="#6-kontrolna-lista">6. Kontrolna lista</a></li></ul></nav>
+<main>
+<header class="top">
+<div><h1>Vježbe 12: roditelj i stavke</h1></div>
+<div><button class="menu-btn theme" type="button" id="menu">Sadržaj</button>
+<button class="theme" type="button" id="theme" title="Svijetla / tamna tema">Tema</button></div>
+</header>
+<p>Na vježbama 11 izrađena je forma za unos jednog entiteta. Na ovim vježbama jedna forma omogućava unos roditelja i njegovih stavki, čiji se podaci šalju u istom zahtjevu. Na času se zajednički izrađuje forma za novu narudžbu, a zatim se samostalno izrađuje forma za novi paket proizvoda. Radi se u Angular projektu <code>rs1-v12</code> iz polaznog ZIP-a. Sve izmjene odnose se na frontend.</p><h2 id="1-pokretanje-polaznog-projekta">1. Pokretanje polaznog projekta</h2><p>ZIP se raspakuje u folder s kratkom putanjom, kao što je <code>C:\RS1\V12</code>. Pokreće se backend iz ovog ZIP-a, a ne backend iz vježbi 7 ili 11, jer samo ova verzija ima endpoint <code>POST /ProductBundles</code>. Backend koristi zasebnu bazu podataka <code>Market_V12</code> i automatski je kreira pri prvom pokretanju. Frontend mora raditi na portu 4200.</p><div class="code"><div class="code-head"><span class="file">Terminal (folder Market.Backend)</span><button class="copy" type="button" aria-label="Kopiraj kod">Kopiraj</button></div><pre><code class="hl">dotnet<span class="w"> </span>run<span class="w"> </span>--project<span class="w"> </span>Market.API<span class="w"> </span>--launch-profile<span class="w"> </span>https</code></pre></div><div class="code"><div class="code-head"><span class="file">Terminal (folder rs1-v12)</span><button class="copy" type="button" aria-label="Kopiraj kod">Kopiraj</button></div><pre><code class="hl">npm<span class="w"> </span>ci
+npx<span class="w"> </span>ng<span class="w"> </span>serve</code></pre></div><p>Za prijavu se koristi demonstracijski administratorski račun <code>admin@market.local</code> s lozinkom iz README-a backenda.</p><h2 id="2-polaziste">2. Polazište</h2><p>Polazni projekat sadrži rješenje vježbi 11 i dodane liste narudžbi i paketa proizvoda.</p><div class="table-wrap"><table><thead><tr><th>Korak</th><th>Narudžbe (<code>/client/orders</code>)</th><th>Paketi (<code>/admin/product-bundles</code>)</th></tr></thead><tbody><tr><td>Modeli i servis za listu</td><td>urađeno</td><td>urađeno</td></tr><tr><td>Lista i ruta</td><td>urađeno</td><td>urađeno</td></tr><tr><td>Model zahtjeva i metoda <code>create</code></td><td>na času</td><td>samostalno</td></tr><tr><td>Forma sa stavkama</td><td>na času</td><td>samostalno</td></tr></tbody></table></div><p>Kao i na vježbama 11, <code>Validators</code> provjeravaju ispravnost polja, a poruka o grešci prikazuje se kada je polje označeno kao <code>touched</code>. Pri snimanju <code>markAllAsTouched</code> označava sva polja kako bi se prikazale sve greške. Na ispitu je upotreba reaktivnih formi (Reactive Forms) obavezna za kreiranje i izmjenu entiteta.</p><h2 id="3-na-casu-nova-narudzba">3. Na času: nova narudžba</h2><p>Tijelo zahtjeva <code>POST /Orders</code> sadrži podatke o roditelju i niz stavki. Forma ima istu strukturu.</p><div class="table-wrap"><table><thead><tr><th>JSON</th><th>Reaktivna forma</th></tr></thead><tbody><tr><td>objekat narudžbe <code>{ }</code></td><td><code>FormGroup</code></td></tr><tr><td><code>note</code></td><td><code>FormControl</code></td></tr><tr><td><code>items: [ ]</code></td><td><code>FormArray</code></td></tr><tr><td>jedna stavka <code>{ productId, quantity }</code></td><td><code>FormGroup</code> unutar niza</td></tr></tbody></table></div><div class="code"><div class="code-head"><span class="file">POST /Orders</span><button class="copy" type="button" aria-label="Kopiraj kod">Kopiraj</button></div><pre><code class="hl"><span class="p">{</span>
+<span class="w">  </span><span class="nt">"note"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Dostava poslije 17 h"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"items"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"productId"</span><span class="p">:</span><span class="w"> </span><span class="mi">13</span><span class="p">,</span><span class="w"> </span><span class="nt">"quantity"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"productId"</span><span class="p">:</span><span class="w"> </span><span class="mi">6</span><span class="p">,</span><span class="w"> </span><span class="nt">"quantity"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span></code></pre></div><p>Cijena, popust i ukupan iznos izostavljaju se iz zahtjeva. Te vrijednosti izračunava backend jer se podaci iz web preglednika ne smatraju pouzdanim.</p><p><strong>Korak 1: model i servis.</strong> U <code>orders-api.models.ts</code> dodaju se tipovi <code>OrderCreate</code> i <code>OrderCreateItem</code>, a u <code>OrdersApiService</code> dodaje se metoda <code>create</code>, koja vraća <code>Observable&lt;{ id: number }&gt;</code>.</p><p><strong>Korak 2: komponenta i ruta.</strong> Dodaje se ruta <code>orders/add</code>, a u listu narudžbi dodaje se link „Nova narudžba”.</p><div class="code"><div class="code-head"><span class="file">Terminal (folder src/app/modules/client)</span><button class="copy" type="button" aria-label="Kopiraj kod">Kopiraj</button></div><pre><code class="hl">npx<span class="w"> </span>ng<span class="w"> </span>g<span class="w"> </span>component<span class="w"> </span>orders/order-add</code></pre></div><p><strong>Korak 3: forma s nizom.</strong> Metoda <code>novaStavka</code> kreira jednu stavku. Forma u početku sadrži jednu praznu stavku.</p><div class="code"><div class="code-head"><span class="file">order-add.ts</span><button class="copy" type="button" aria-label="Kopiraj kod">Kopiraj</button></div><pre><code class="hl"><span class="nx">forma</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="nx">fb</span><span class="p">.</span><span class="nx">group</span><span class="p">({</span>
+<span class="w">  </span><span class="nx">note</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s1">''</span><span class="p">],</span>
+<span class="w">  </span><span class="nx">items</span><span class="o">:</span><span class="w"> </span><span class="kt">this.fb.array</span><span class="p">([</span><span class="k">this</span><span class="p">.</span><span class="nx">novaStavka</span><span class="p">()],</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">validators</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="nx">Validators</span><span class="p">.</span><span class="nx">required</span><span class="p">]</span><span class="w"> </span><span class="p">}),</span>
+<span class="p">});</span>
+
+<span class="nx">get</span><span class="w"> </span><span class="nx">stavke</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="nx">forma</span><span class="p">.</span><span class="nx">controls</span><span class="p">.</span><span class="nx">items</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nx">novaStavka</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="nx">fb</span><span class="p">.</span><span class="nx">group</span><span class="p">({</span>
+<span class="w">    </span><span class="nx">productId</span><span class="o">:</span><span class="w"> </span><span class="kt">this.fb.control</span><span class="o">&lt;</span><span class="kt">number</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="kc">null</span><span class="o">&gt;</span><span class="p">(</span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nx">Validators</span><span class="p">.</span><span class="nx">required</span><span class="p">),</span>
+<span class="w">    </span><span class="nx">quantity</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="mf">1</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="nx">Validators</span><span class="p">.</span><span class="nx">required</span><span class="p">,</span><span class="w"> </span><span class="nx">Validators</span><span class="p">.</span><span class="nx">min</span><span class="p">(</span><span class="mf">1</span><span class="p">),</span><span class="w"> </span><span class="nx">Validators</span><span class="p">.</span><span class="nx">pattern</span><span class="p">(</span><span class="sr">/^\d+$/</span><span class="p">)]],</span>
+<span class="w">  </span><span class="p">});</span>
+<span class="p">}</span>
+
+<span class="nx">dodajStavku</span><span class="p">()</span><span class="o">:</span><span class="w"> </span><span class="ow">void</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">this</span><span class="p">.</span><span class="nx">stavke</span><span class="p">.</span><span class="nx">push</span><span class="p">(</span><span class="k">this</span><span class="p">.</span><span class="nx">novaStavka</span><span class="p">());</span>
+<span class="p">}</span>
+
+<span class="nx">ukloniStavku</span><span class="p">(</span><span class="nx">indeks</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="ow">void</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">this</span><span class="p">.</span><span class="nx">stavke</span><span class="p">.</span><span class="nx">removeAt</span><span class="p">(</span><span class="nx">indeks</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div><p><strong>Korak 4: HTML.</strong> <code>formArrayName</code> povezuje tabelu s nizom, a <code>[formGroupName]=&quot;i&quot;</code> povezuje red sa stavkom na tom indeksu. Dugmad u redu moraju imati <code>type=&quot;button&quot;</code> jer dugme bez navedenog tipa pokreće slanje forme.</p><div class="code"><div class="code-head"><span class="file">order-add.html</span><button class="copy" type="button" aria-label="Kopiraj kod">Kopiraj</button></div><pre><code class="hl"><span class="p">&lt;</span><span class="nt">tbody</span> <span class="na">formArrayName</span><span class="o">=</span><span class="s">"items"</span><span class="p">&gt;</span>
+  @for <span class="err">(</span>stavka of stavke.controls; track stavka; let i = $index) <span class="err">{</span>
+    <span class="p">&lt;</span><span class="nt">tr</span> <span class="p">[</span><span class="na">formGroupName</span><span class="p">]</span><span class="o">=</span><span class="s">"i"</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">td</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">select</span> <span class="na">formControlName</span><span class="o">=</span><span class="s">"productId"</span><span class="p">&gt;</span>
+          <span class="p">&lt;</span><span class="nt">option</span> <span class="p">[</span><span class="na">ngValue</span><span class="p">]</span><span class="o">=</span><span class="s">"null"</span><span class="p">&gt;</span>– odaberite proizvod –<span class="p">&lt;/</span><span class="nt">option</span><span class="p">&gt;</span>
+          @for <span class="err">(</span>p of proizvodi; track p.id) <span class="err">{</span>
+            <span class="p">&lt;</span><span class="nt">option</span> <span class="p">[</span><span class="na">ngValue</span><span class="p">]</span><span class="o">=</span><span class="s">"p.id"</span><span class="p">&gt;</span><span class="cp">{{</span> <span class="nv">p.name</span> <span class="cp">}}</span><span class="p">&lt;/</span><span class="nt">option</span><span class="p">&gt;</span>
+          }
+        <span class="p">&lt;/</span><span class="nt">select</span><span class="p">&gt;</span>
+      <span class="p">&lt;/</span><span class="nt">td</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">td</span><span class="p">&gt;&lt;</span><span class="nt">input</span> <span class="na">type</span><span class="o">=</span><span class="s">"number"</span> <span class="na">formControlName</span><span class="o">=</span><span class="s">"quantity"</span> <span class="na">min</span><span class="o">=</span><span class="s">"1"</span> <span class="p">/&gt;&lt;/</span><span class="nt">td</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">td</span><span class="p">&gt;&lt;</span><span class="nt">button</span> <span class="na">type</span><span class="o">=</span><span class="s">"button"</span> <span class="p">(</span><span class="na">click</span><span class="p">)</span><span class="o">=</span><span class="s">"ukloniStavku(i)"</span><span class="p">&gt;</span>Ukloni<span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;&lt;/</span><span class="nt">td</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">tr</span><span class="p">&gt;</span>
+  }
+<span class="p">&lt;/</span><span class="nt">tbody</span><span class="p">&gt;</span></code></pre></div><ul><li><code>[ngValue]</code> zadržava <code>productId</code> kao broj. <code>[value]</code> bi ga pretvorio u string.</li><li><code>track stavka</code> identificira red prema pripadajućoj kontroli. Uz <code>track $index</code> Angular bi redove identificirao prema indeksu, pa bi nakon uklanjanja reda iz sredine mogao povezati red s pogrešnom stavkom.</li><li>Proizvodi za padajuću listu učitavaju se u <code>ngOnInit</code> jednom za cijelu formu.</li></ul><p><strong>Korak 5: greške u redu.</strong> Kao i na vježbama 11, poruka o grešci prikazuje se uz svako polje, prema stanju odgovarajuće kontrole u tom redu.</p><div class="code"><div class="code-head"><span class="file">Poruka u redu stavke</span><button class="copy" type="button" aria-label="Kopiraj kod">Kopiraj</button></div><pre><code class="hl">@if <span class="err">(</span>stavka.controls.productId.touched <span class="err">&amp;&amp;</span> stavka.controls.productId.hasError<span class="err">(</span>'required')) <span class="err">{</span>
+  <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"greska"</span><span class="p">&gt;</span>Proizvod je obavezan.<span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+}</code></pre></div><p><strong>Korak 6: validator niza.</strong> <code>Validators.required</code> zahtijeva najmanje jednu stavku u nizu. Za provjeru ponavljanja proizvoda koristi se vlastiti validator koji provjerava cijeli niz. Validator se dodaje u <code>validators</code> uz <code>Validators.required</code>, a poruka o grešci prikazuje se ispod tabele (<code>stavke.hasError(&#x27;duplikat&#x27;)</code>).</p><div class="code"><div class="code-head"><span class="file">core/validators/bez-duplikata.ts</span><button class="copy" type="button" aria-label="Kopiraj kod">Kopiraj</button></div><pre><code class="hl"><span class="k">export</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">bezDuplikata</span><span class="p">(</span><span class="nx">stavke</span><span class="o">:</span><span class="w"> </span><span class="kt">AbstractControl</span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="nx">ValidationErrors</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">idjevi</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nx">stavke</span><span class="p">.</span><span class="nx">value</span><span class="w"> </span><span class="kr">as</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">productId</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="p">}[])</span>
+<span class="w">    </span><span class="p">.</span><span class="nx">map</span><span class="p">((</span><span class="nx">s</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">s</span><span class="p">.</span><span class="nx">productId</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="nx">filter</span><span class="p">((</span><span class="nx">id</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">id</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="kc">null</span><span class="p">);</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nb">Set</span><span class="p">(</span><span class="nx">idjevi</span><span class="p">).</span><span class="nx">size</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="nx">idjevi</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">duplikat</span><span class="o">:</span><span class="w"> </span><span class="kt">true</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div><p><strong>Korak 7: snimanje.</strong> Ako je forma neispravna, <code>markAllAsTouched</code> označava i kontrole u stavkama. Ako je forma ispravna, vrijednosti se pretvaraju u <code>OrderCreate</code> i poziva se <code>create</code>. Nakon uspješnog snimanja <code>router.navigate</code> otvara listu.</p><p><strong>Korak 8: greške s backenda.</strong> Poruke za statuse 404 i 409 prikazuju se ispod forme pomoću <code>porukaGreske</code>. Kod greške 400 backend označava polje stavke kao <code>items[0].quantity</code>, a <code>forma.get</code> očekuje <code>items.0.quantity</code>. Zapis se pretvara u funkciji <code>postaviGreskePolja</code>.</p><div class="code"><div class="code-head"><span class="file">core/models/api-error.ts</span><button class="copy" type="button" aria-label="Kopiraj kod">Kopiraj</button></div><pre><code class="hl"><span class="kd">const</span><span class="w"> </span><span class="nx">kontrola</span><span class="o">:</span><span class="w"> </span><span class="kt">AbstractControl</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">forma</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="nx">e</span><span class="p">.</span><span class="nx">field</span><span class="p">.</span><span class="nx">replace</span><span class="p">(</span><span class="sr">/\[(\d+)\]/g</span><span class="p">,</span><span class="w"> </span><span class="s1">'.$1'</span><span class="p">));</span></code></pre></div><p>Za provjeru zahtjeva koristi se F12 → Network. Očekivani rezultati su sljedeći.</p><ul><li>Prazna forma prikazuje grešku u redu bez slanja zahtjeva.</li><li>Odabir istog proizvoda u dvije stavke prikazuje poruku ispod tabele.</li><li>Za količinu veću od zalihe backend vraća <code>409</code> s porukom o grešci.</li><li>Za ispravnu narudžbu backend vraća <code>201</code>, a narudžba se prikazuje prva u listi. Iznos u listi manji je od zbira u formi jer backend na svaku stavku obračunava 5 % popusta.</li></ul><h2 id="4-samostalno-novi-paket-proizvoda">4. Samostalno: novi paket proizvoda</h2><p>Potrebno je izraditi formu za novi paket na ruti <code>/admin/product-bundles/add</code> i dodati link „Novi paket” u listu paketa. Za dodavanje paketa potrebna su administratorska prava.</p><div class="code"><div class="code-head"><span class="file">POST /ProductBundles (odgovor 201 s { id })</span><button class="copy" type="button" aria-label="Kopiraj kod">Kopiraj</button></div><pre><code class="hl"><span class="p">{</span>
+<span class="w">  </span><span class="nt">"code"</span><span class="p">:</span><span class="w"> </span><span class="s2">"PAK-001"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Radni set"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"discountPercent"</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"items"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"productId"</span><span class="p">:</span><span class="w"> </span><span class="mi">13</span><span class="p">,</span><span class="w"> </span><span class="nt">"quantity"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"productId"</span><span class="p">:</span><span class="w"> </span><span class="mi">6</span><span class="p">,</span><span class="w"> </span><span class="nt">"quantity"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span></code></pre></div><div class="table-wrap"><table><thead><tr><th>Polje</th><th>Pravilo na backendu</th><th>Kontrola i validator</th></tr></thead><tbody><tr><td><code>code</code></td><td>obavezno, od 5 do 20 znakova, s prefiksom <code>PAK-</code></td><td><code>&lt;input type=&quot;text&quot;&gt;</code>, <code>Validators.pattern(/^PAK-.{1,16}$/)</code></td></tr><tr><td><code>name</code></td><td>obavezno, najviše 200 znakova</td><td><code>&lt;input type=&quot;text&quot;&gt;</code>, <code>Validators.maxLength(200)</code></td></tr><tr><td><code>discountPercent</code></td><td>cijeli broj od 0 do 50</td><td><code>&lt;input type=&quot;number&quot;&gt;</code>, <code>Validators.min(0)</code>, <code>Validators.max(50)</code></td></tr><tr><td><code>items</code></td><td>najmanje 2 stavke, bez ponavljanja proizvoda</td><td><code>Validators.minLength(2)</code> i <code>bezDuplikata</code> na nizu</td></tr><tr><td><code>items[].productId</code></td><td>obavezno, proizvod mora postojati (<code>404</code>)</td><td><code>&lt;select&gt;</code> s <code>[ngValue]</code></td></tr><tr><td><code>items[].quantity</code></td><td>cijeli broj od 1 do 100</td><td><code>&lt;input type=&quot;number&quot;&gt;</code>, <code>Validators.min(1)</code>, <code>Validators.max(100)</code></td></tr></tbody></table></div><p>Jedinstvenost oznake i najmanje 3 stavke za paket s popustom većim od 20 % provjeravaju se samo na backendu. Ako neko od ta dva pravila nije ispunjeno, backend vraća <code>409</code>, a poruka se prikazuje ispod forme.</p><p><strong>Koraci</strong></p><ol><li>Dodati tipove <code>ProductBundleCreate</code> i <code>ProductBundleCreateItem</code> te metodu <code>create</code> u servisu.</li><li>Dodati komponentu <code>catalogs/product-bundles/product-bundle-add</code> (u folderu <code>src/app/modules/admin</code>), rutu i link.</li><li>Izraditi formu s dvije početne stavke.</li><li>U HTML-u prikazati polja roditelja, tabelu stavki i dugmad „Dodaj stavku” i „Ukloni”.</li><li>Dodati validatore i poruke o greškama za roditelja, red i niz.</li><li>Omogućiti snimanje, povratak na listu i prikaz grešaka <code>400</code>, <code>404</code> i <code>409</code>.</li></ol><p>Pri provjeri backend vraća <code>409</code> za paket s popustom od 30 % i dvije stavke. Nakon dodavanja treće stavke isti se paket snima i prikazuje u listi s izračunatom cijenom.</p><h2 id="5-dodatno">5. Dodatno</h2><ul><li>U svakom redu prikazati cijenu proizvoda i iznos stavke, a ispod tabele prikazati zbir. Za paket prikazati i cijenu s popustom.</li><li>U formi narudžbe prikazati zalihu odabranog proizvoda.</li><li>Pravilo o popustu većem od 20 % provjeriti i na klijentu pomoću validatora cijele forme.</li></ul><h2 id="6-kontrolna-lista">6. Kontrolna lista</h2><ol><li>Forma ima istu strukturu kao tijelo zahtjeva. <code>FormGroup</code> sadrži <code>FormArray</code> u kojem je svaka stavka predstavljena kao <code>FormGroup</code>.</li><li>Nova stavka kreira se isključivo u metodi <code>novaStavka</code>.</li><li>U HTML-u se koriste <code>formArrayName</code>, <code>[formGroupName]=&quot;i&quot;</code> i <code>formControlName</code>.</li><li>Dugmad za dodavanje i uklanjanje imaju <code>type=&quot;button&quot;</code>.</li><li><code>productId</code> se šalje kao broj (<code>[ngValue]</code>).</li><li>Validatori se primjenjuju na tri nivoa, odnosno na polje, stavku u redu i cijeli niz.</li><li>Cijena i iznos izostavljaju se iz zahtjeva.</li><li>Greške backenda prikazuju se uz odgovarajuće polje, uključujući polja u redovima stavki, ili ispod forme.</li></ol>
+</main>
+</div>
+<script>
+(function () {
+  var root = document.documentElement;
+  try { var t = localStorage.getItem("rs1-theme"); if (t) root.setAttribute("data-theme", t); } catch (e) {}
+  document.getElementById("theme").addEventListener("click", function () {
+    var dark = root.getAttribute("data-theme") === "dark" ||
+      (!root.getAttribute("data-theme") && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    var next = dark ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("rs1-theme", next); } catch (e) {}
+  });
+  document.getElementById("menu").addEventListener("click", function () {
+    document.getElementById("toc").classList.toggle("open");
+  });
+  document.querySelectorAll("button.copy").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var text = b.closest(".code").querySelector("pre").innerText;
+      function done() { b.textContent = "Kopirano"; setTimeout(function () { b.textContent = "Kopiraj"; }, 1500); }
+      function fallback() {
+        var ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); done(); } catch (e) {} document.body.removeChild(ta);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+      else fallback();
+    });
+  });
+  var links = Array.prototype.slice.call(document.querySelectorAll("nav.toc a"));
+  var heads = links.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); });
+  function onScroll() {
+    var y = window.scrollY + 40, cur = 0;
+    heads.forEach(function (h, i) { if (h && h.offsetTop <= y) cur = i; });
+    links.forEach(function (a, i) { a.classList.toggle("active", i === cur); });
+  }
+  window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+})();
+</script>
+</body>
+</html>
